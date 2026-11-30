@@ -205,3 +205,8 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Outputs of the LabConstrictor-Tools test cases
+lc_tests/fixtures/models/*/
+lc_tests/fixtures/results/*
+!lc_tests/fixtures/results/.gitkeep

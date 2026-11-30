@@ -96,8 +96,13 @@ def prepare_care(
     settings: config.CARESettings,
     augmentation: config.CAREAugmentation,
     seed: int = DEFAULT_SEED,
+    save_to: Path | None = None,
 ) -> TrainingData:
-    """Return the CARE patch pairs of two folders, augmented first when asked (1.15.3's cells 21 and 26)."""
+    """Return the CARE patch pairs of two folders, augmented first when asked (1.15.3's cells 21 and 26).
+
+    With *save_to*, the augmented pairs are also written to ``Training_source_augmented`` and
+    ``Training_target_augmented`` in that folder (1.15.3's ``Save_augmented_images``).
+    """
     pairs = read_pairs(source, target)
     if augmentation.use_data_augmentation:
         planes = [
@@ -106,6 +111,14 @@ def prepare_care(
             for s, t in zip(patches.planes(source_image), patches.planes(target_image), strict=True)
         ]
         pairs = augment.augment_dataset(planes, augmentation, seed)
+        if save_to is not None:
+            for index, (augmented_source, augmented_target) in enumerate(pairs):
+                data.write_tiff(
+                    Path(save_to) / "Training_source_augmented" / f"augmented_{index:04d}.tif", augmented_source
+                )
+                data.write_tiff(
+                    Path(save_to) / "Training_target_augmented" / f"augmented_{index:04d}.tif", augmented_target
+                )
     smallest = min(min(pair[0].shape[-2:]) for pair in pairs)
     decision = config.decide_patch_size(settings.patch_size, (smallest, smallest))
     split = patches.care_patches(
@@ -116,26 +129,32 @@ def prepare_care(
 
 
 def _callback(hooks: Hooks) -> object:
-    """Return a Lightning callback calling *hooks* (built here so that importing this module needs no Lightning)."""
+    """Return a Lightning callback calling *hooks* (built here so that importing this module needs no Lightning).
+
+    The callback keeps *hooks* as its ``hooks`` attribute, so a later step can change what it reports to.
+    """
     from lightning.pytorch import Callback
 
     class _Progress(Callback):
+        def __init__(self) -> None:
+            self.hooks = hooks
+
         def on_train_batch_start(self, trainer: object, module: object, batch: object, index: int) -> None:
-            if hooks.check_cancel is not None:
-                hooks.check_cancel()
+            if self.hooks.check_cancel is not None:
+                self.hooks.check_cancel()
 
         def on_train_batch_end(
             self, trainer: object, module: object, outputs: object, batch: object, index: int
         ) -> None:
-            if hooks.on_batch is not None:
-                hooks.on_batch(index + 1, int(trainer.num_training_batches))
-            if hooks.check_cancel is not None:
-                hooks.check_cancel()
+            if self.hooks.on_batch is not None:
+                self.hooks.on_batch(index + 1, int(trainer.num_training_batches))  # type: ignore[attr-defined]
+            if self.hooks.check_cancel is not None:
+                self.hooks.check_cancel()
 
         def on_train_epoch_end(self, trainer: object, module: object) -> None:
-            if hooks.on_epoch is not None:
-                logs = {key: float(value) for key, value in trainer.callback_metrics.items()}
-                hooks.on_epoch(int(trainer.current_epoch), logs)
+            if self.hooks.on_epoch is not None:
+                metrics = trainer.callback_metrics.items()  # type: ignore[attr-defined]
+                self.hooks.on_epoch(int(trainer.current_epoch), {key: float(value) for key, value in metrics})  # type: ignore[attr-defined]
 
     return _Progress()
 

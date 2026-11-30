@@ -74,3 +74,25 @@ def test_run_file(tmp_path):
     provenance.write_run_file(tmp_path / "out", "predict", {"a": tmp_path}, [source], environment)
     record = provenance.read_run_file(tmp_path / "out")
     assert record["inputs"][0]["file"] == "in.tif" and record["environment"]["device"] == "CPU"
+
+
+def test_the_installer_ships_every_example_file():
+    from pathlib import Path
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[1]
+    construct = yaml.safe_load((root / "construct.yaml").read_text())
+    shipped = {key for item in construct["extra_files"] for key in item}
+    on_disk = {str(path.relative_to(root)) for path in (root / "example_data").rglob("*") if path.is_file()}
+    assert on_disk <= shipped
+
+
+def test_shipped_example_data_is_found(tmp_path):
+    from labconstrictor_careamics import datasets
+
+    for algorithm in ("n2v", "care"):
+        folder = datasets.get_example_data(algorithm, tmp_path)
+        dataset = datasets.DATASETS[algorithm]
+        assert data.image_files(folder / dataset.training_source)
+        assert data.image_files(folder / dataset.qc_source)

@@ -1,0 +1,22 @@
+# Test environment of .github/workflows/careamics_tests.yml: the app's pinned stack (the pins of
+# notebooks/*/requirements.yaml, checked by tests/test_dependency_pins.py) with CPU PyTorch, plus the test tools.
+--extra-index-url https://download.pytorch.org/whl/cpu
+careamics==0.3.5
+torch==2.11.0
+torchvision==0.26.0
+pydantic==2.13.5
+scikit-image==0.26.0
+scipy==1.17.1
+tifffile==2026.3.3
+matplotlib==3.11.2
+pandas==3.1.1
+fpdf2==2.8.8
+pyyaml==6.0.3
+requests==2.34.2
+pytest==9.1.1
+# The tools bridge, at the tag the LabConstrictor installer pins (post_install LC_TOOLS_PIN)
+labconstrictor-tools @ https://github.com/CellMigrationLab/LabConstrictor-Tools/archive/refs/tags/v0.3.0-alpha.4.zip
+ipywidgets==8.1.7
+ipykernel==6.29.5
+nbformat==5.10.4
+ruff==0.17.3
