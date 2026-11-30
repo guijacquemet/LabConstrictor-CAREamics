@@ -1,0 +1,333 @@
+[
+ {
+  "tool": "check_installation",
+  "inputs": {},
+  "expect": {
+   "results": {
+    "details": {
+     "columns": [
+      "layer",
+      "name",
+      "status",
+      "detail",
+      "fix"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "tool": "train_noise2void",
+  "comment": "trains on the open image; later cases use the model",
+  "inputs": {
+   "image": "fixtures/noisy.tif",
+   "model_folder": "fixtures/models",
+   "model_name": "n2v_case",
+   "number_of_epochs": 2,
+   "patch_size": 32,
+   "overwrite": true
+  },
+  "expect": {
+   "results": {
+    "training_curve": {
+     "rows": 2,
+     "columns": [
+      "epoch",
+      "loss",
+      "val_loss",
+      "learning rate"
+     ]
+    },
+    "n2v_denoised": {
+     "shape": [
+      128,
+      128
+     ],
+     "dtype": "float32"
+    },
+    "summary": {
+     "contains": "Model saved in"
+    }
+   },
+   "max_seconds": 300,
+   "progress_events_min": 2
+  }
+ },
+ {
+  "tool": "train_noise2void",
+  "comment": "no image and no folder",
+  "inputs": {
+   "model_folder": "fixtures/models",
+   "model_name": "nothing",
+   "number_of_epochs": 1
+  },
+  "expect": {
+   "status": "FAILED",
+   "code": "invalid_parameter",
+   "message_contains": "training image or folder"
+  }
+ },
+ {
+  "tool": "train_noise2void",
+  "comment": "an existing model is never replaced without overwrite",
+  "inputs": {
+   "image": "fixtures/noisy.tif",
+   "model_folder": "fixtures/models",
+   "model_name": "n2v_case",
+   "number_of_epochs": 1,
+   "patch_size": 32
+  },
+  "expect": {
+   "status": "FAILED",
+   "code": "invalid_parameter",
+   "message_contains": "overwrite"
+  }
+ },
+ {
+  "tool": "restore_image",
+  "inputs": {
+   "image": "fixtures/noisy.tif",
+   "model_folder": "fixtures/models/n2v_case"
+  },
+  "expect": {
+   "results": {
+    "careamics_restored": {
+     "shape": [
+      128,
+      128
+     ],
+     "dtype": "float32"
+    },
+    "summary": {
+     "contains": "N2V model n2v_case"
+    }
+   },
+   "max_seconds": 120
+  }
+ },
+ {
+  "tool": "restore_image",
+  "inputs": {
+   "image": "fixtures/noisy.tif",
+   "model_source": "BioImage Model Zoo zip",
+   "model_zip": "fixtures/models/n2v_case/n2v_case_BMZ.zip"
+  },
+  "expect": {
+   "results": {
+    "careamics_restored": {
+     "shape": [
+      128,
+      128
+     ]
+    }
+   },
+   "max_seconds": 120
+  }
+ },
+ {
+  "tool": "restore_image",
+  "inputs": {
+   "image": "fixtures/noisy.tif",
+   "model_folder": "fixtures/folder"
+  },
+  "expect": {
+   "status": "FAILED",
+   "code": "invalid_parameter",
+   "message_contains": "not a model of this app"
+  }
+ },
+ {
+  "tool": "restore_stack",
+  "inputs": {
+   "stack": "fixtures/folder/b.tif",
+   "model_folder": "fixtures/models/n2v_case"
+  },
+  "expect": {
+   "results": {
+    "careamics_restored_stack": {
+     "shape": [
+      2,
+      96,
+      96
+     ],
+     "dtype": "float32"
+    },
+    "summary": {
+     "contains": "2 plane(s)"
+    }
+   },
+   "max_seconds": 120,
+   "progress_events_min": 2
+  }
+ },
+ {
+  "tool": "restore_folder",
+  "inputs": {
+   "data_folder": "fixtures/folder",
+   "result_folder": "fixtures/results",
+   "model_folder": "fixtures/models/n2v_case",
+   "weights": "last"
+  },
+  "expect": {
+   "results": {
+    "restored_files": {
+     "rows": 2,
+     "columns": [
+      "file",
+      "shape",
+      "output"
+     ]
+    }
+   },
+   "max_seconds": 120,
+   "progress_events_min": 2
+  }
+ },
+ {
+  "tool": "restore_folder",
+  "inputs": {
+   "data_folder": "fixtures/folder",
+   "result_folder": "fixtures/folder",
+   "model_folder": "fixtures/models/n2v_case"
+  },
+  "expect": {
+   "status": "FAILED",
+   "code": "invalid_parameter",
+   "message_contains": "overlaps"
+  }
+ },
+ {
+  "tool": "train_care",
+  "inputs": {
+   "training_source": "fixtures/care/low",
+   "training_target": "fixtures/care/high",
+   "model_folder": "fixtures/models",
+   "model_name": "care_case",
+   "number_of_epochs": 2,
+   "patch_size": 32,
+   "number_of_patches": 8,
+   "overwrite": true
+  },
+  "expect": {
+   "results": {
+    "training_curve": {
+     "rows": 2
+    }
+   },
+   "max_seconds": 300,
+   "progress_events_min": 2
+  }
+ },
+ {
+  "tool": "train_care",
+  "inputs": {
+   "training_source": "fixtures/care/low",
+   "training_target": "fixtures/care/mismatch",
+   "model_folder": "fixtures/models",
+   "model_name": "care_bad",
+   "number_of_epochs": 1
+  },
+  "expect": {
+   "status": "FAILED",
+   "code": "invalid_parameter",
+   "message_contains": "same file names"
+  }
+ },
+ {
+  "tool": "train_noise2void_stack",
+  "inputs": {
+   "stack": "fixtures/folder/b.tif",
+   "model_folder": "fixtures/models",
+   "model_name": "n2v_stack_case",
+   "number_of_epochs": 1,
+   "patch_size": 32,
+   "overwrite": true
+  },
+  "expect": {
+   "results": {
+    "training_curve": {
+     "rows": 1
+    },
+    "n2v_denoised_stack": {
+     "shape": [
+      2,
+      96,
+      96
+     ],
+     "dtype": "float32"
+    }
+   },
+   "max_seconds": 300,
+   "progress_events_min": 2
+  }
+ },
+ {
+  "tool": "train_care_on_images",
+  "inputs": {
+   "source": "fixtures/care/low/im0.tif",
+   "target": "fixtures/care/high/im0.tif",
+   "model_folder": "fixtures/models",
+   "model_name": "care_images_case",
+   "number_of_epochs": 1,
+   "patch_size": 32,
+   "number_of_patches": 20,
+   "overwrite": true
+  },
+  "expect": {
+   "results": {
+    "training_curve": {
+     "rows": 1
+    },
+    "care_restored": {
+     "shape": [
+      96,
+      96
+     ],
+     "dtype": "float32"
+    }
+   },
+   "max_seconds": 300,
+   "progress_events_min": 2
+  }
+ },
+ {
+  "tool": "train_care_on_images",
+  "inputs": {
+   "source": "fixtures/care/low/im0.tif",
+   "target": "fixtures/noisy.tif",
+   "model_folder": "fixtures/models",
+   "model_name": "care_bad_size",
+   "number_of_epochs": 1
+  },
+  "expect": {
+   "status": "FAILED",
+   "code": "wrong_dimensions",
+   "message_contains": "same size"
+  }
+ },
+ {
+  "tool": "quality_control",
+  "inputs": {
+   "test_source": "fixtures/qc/low",
+   "test_target": "fixtures/qc/high",
+   "model_folder": "fixtures/models/care_case"
+  },
+  "expect": {
+   "results": {
+    "qc_metrics": {
+     "rows": 1,
+     "columns": [
+      "image #",
+      "Prediction v. GT mSSIM",
+      "Input v. GT mSSIM",
+      "Prediction v. GT NRMSE",
+      "Input v. GT NRMSE",
+      "Prediction v. GT PSNR",
+      "Input v. GT PSNR"
+     ]
+    }
+   },
+   "max_seconds": 120
+  }
+ }
+]

@@ -1,9 +1,50 @@
 # yaml-language-server: $schema=https://cellmigrationlab.github.io/LabConstrictor-Site/schema/labconstrictor-app.schema.json
+# The installer bundles this file and passes it to labconstrictor-tools register (--app-manifest): the hosts: line
+# decides where the app's tools (src/labconstrictor_careamics_lc_tools) are listed.
 schema: 1
 name: LabConstrictor-CAREamics
-summary: State of the art image restoration deep-learning algorithms
+summary: Denoise and restore microscopy images with Noise2Void and CARE (CAREamics, PyTorch), from a notebook, Fiji or napari.
+description: |-
+  A LabConstrictor port of the ZeroCostDL4Mic Noise2Void 2D and CARE 2D notebooks to CAREamics (PyTorch). Train a self-supervised Noise2Void model on your noisy images alone, or a supervised CARE model on pairs of low- and high-quality images; check its quality against ground truth (SSIM, NRMSE, PSNR maps); export it to the BioImage Model Zoo; and restore new images, locally or on Google Colab. N2V2 and structN2V are available as options.
+
+  The same installed environment gives Fiji and napari CAREamics tools: restore the open image, stack or a folder with your model, train Noise2Void directly on the open image or stack, train CARE on two open images or two folders, and run quality control.
+
+  Please cite Noise2Void (Krull et al., CVPR 2019, doi:10.1109/CVPR.2019.00223) or CARE (Weigert et al., Nature Methods 15, 1090-1097, 2018, doi:10.1038/s41592-018-0216-7), CAREamics (https://careamics.github.io), ZeroCostDL4Mic (von Chamier L., Laine R. F. et al., Nature Communications 12, 2276, 2021, doi:10.1038/s41467-021-22518-0) and LabConstrictor (doi:10.48550/arXiv.2603.10704).
 kind: analysis
-hosts:
-- notebook
+hosts: [notebook, napari, fiji]
+host_requirements:   # the oldest LabConstrictor plugins this app needs (as StarDist2D)
+  napari:
+    min_version: 0.1.0-alpha.5
+  fiji:
+    min_version: 0.1.0-alpha.7
+    why: progress of long trainings in the Log window
 distribution:
   installer: true
+  platforms: [windows-x86_64, macos-arm64, linux-x86_64]
+  colab:
+    - label: Noise2Void 2D notebook
+      url: https://colab.research.google.com/github/guijacquemet/LabConstrictor-CAREamics/blob/main/notebooks/Noise2Void_2D/Noise2Void_2D_CAREamics.ipynb
+    - label: CARE 2D notebook
+      url: https://colab.research.google.com/github/guijacquemet/LabConstrictor-CAREamics/blob/main/notebooks/CARE_2D/CARE_2D_CAREamics.ipynb
+license: MIT
+status: Experimental
+categories: [denoising, restoration, Noise2Void, CARE, CAREamics, ZeroCostDL4Mic]
+doi: 10.1038/s41467-021-22518-0
+docs_url: https://github.com/guijacquemet/LabConstrictor-CAREamics/blob/main/README.md
+inputs:
+  - "Single-channel 2D images or stacks of 2D images, TIFF"
+  - "Noise2Void training: noisy images only (one image can be enough)"
+  - "CARE training: matching folders of low- and high-quality images (same file names)"
+  - "A model folder trained with this app, or a CAREamics BioImage Model Zoo zip"
+outputs:
+  - "Restored images, float32 ImageJ TIFF (same file names)"
+  - "Trained model folder: weights, training history, PDF reports and a BioImage Model Zoo zip"
+  - "Quality-control table (SSIM, NRMSE, PSNR) and SSIM / error maps"
+limitations:
+  - "2D only for now (3D notebooks are planned); RGB and multi-channel images are not supported"
+  - "Models trained with the TensorFlow ZeroCostDL4Mic notebooks (.h5) cannot be loaded"
+  - "Training is slow on a CPU: use an NVIDIA GPU (Windows, Linux), Apple Silicon or Google Colab"
+quickstart:
+  - "Fiji or napari: open a noisy image, start LabConstrictor Tools and choose CAREamics: Train Noise2Void (a few epochs on a CPU)"
+  - "Then restore other images with CAREamics: Denoise / restore image and the model folder"
+  - "Notebook: open the Noise2Void 2D or CARE 2D notebook from the app (or Colab) and follow sections 1 to 6; section 3.1 gives example data offline"

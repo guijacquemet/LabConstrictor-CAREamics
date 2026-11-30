@@ -1,0 +1,86 @@
+# Changelog
+
+All notable changes to LabConstrictor-CAREamics. The per-notebook `notebooks/*/CHANGELOG.md` files are written by
+the template's workflow at each release.
+
+## [Unreleased] — first version (port of ZeroCostDL4Mic Noise2Void 2D 1.16.2 and CARE 2D 1.15.3)
+
+### The port
+
+- Two notebooks, `Noise2Void_2D_CAREamics` and `CARE_2D_CAREamics`, generated from the upstream notebooks
+  (`tests/reference/`) by `tools/build_notebooks.py`: same sections, same text (edits below), same parameter names
+  and defaults (`tests/test_notebooks.py` checks every `#@param`). They run in JupyterLab (LabConstrictor installer)
+  and on Google Colab.
+- **CAREamics 0.3.5 (PyTorch) replaces n2v 0.3.2 / csbdeep 0.7 (TensorFlow 2.12).** GPU: NVIDIA on Windows and
+  Linux, Apple Silicon (MPS); new `accelerator` field (`auto` by default).
+- The code lives in the `labconstrictor_careamics` package (MorphoBricks rules), also used by the Fiji and napari
+  tools and by a command line (`python -m labconstrictor_careamics`).
+- Fiji and napari tools: *Denoise / restore image*, *Denoise / restore a stack*, *Denoise / restore a folder*, *Train
+  Noise2Void* (on the open image or a folder; the open image is returned denoised), *Train Noise2Void on a stack*,
+  *Train CARE* (two folders), *Train CARE on two open images*, *Quality control on a folder*, *Check this
+  installation*. Training reports progress and stops on Cancel within a batch, keeping the weights saved so far.
+- Section 3.1: a new cell gives the lab's example datasets (Zenodo 3713315 and 3713330): a small shipped subset that
+  works offline, or the full dataset (checked by size and MD5).
+- Noise2Void: new options N2V2 (`Use_N2V2`) and structN2V (`struct_n2v_axes`, `struct_n2v_span`), off by default.
+
+### Differences in results (framework)
+
+- Models trained here are PyTorch models: a model folder (`weights_best.ckpt`, `weights_last.ckpt`, `careamics.yaml`)
+  and a BioImage Model Zoo zip (`<model_name>_BMZ.zip`, now also for CARE). TensorFlow ZeroCostDL4Mic models (`.h5`)
+  cannot be loaded (refused with a message).
+- CAREamics U-Nets use 3 × 3 convolutions (upstream: 3 × 3 for Noise2Void, 5 × 5 for CARE).
+- CARE is trained with a mean absolute error loss (csbdeep: probabilistic Laplace loss), and images are normalised
+  with the training set's mean and standard deviation, stored in the model (csbdeep: per-image percentiles), so that
+  the BMZ zip restores images identically everywhere.
+- Noise2Void pixel manipulation: CAREamics' `uniform` replacement excludes the masked pixel itself (n2v:
+  `uniform_withCP`). Masked-pixel percentage (0.198 %), neighbourhood (radius 5), depth 2, 32 channels, batch norm,
+  Adam with ReduceLROnPlateau (factor 0.5, patience 10) are kept.
+- CARE early stopping is disabled, as upstream (CAREamics would stop after 3 epochs without improvement).
+
+### Bugs of upstream fixed (each with a test)
+
+- QC: **NRMSE** is now the root mean squared error of the normalised images; upstream reported
+  `sqrt(mean(|gt - x|))` under that name (owner decision; `metrics.upstream_nrmse` gives the old value).
+- Patch size rounding to a multiple of 8 dropped 8 pixels too many (70 became 56; now 64).
+- Noise2Void: with custom advanced parameters, `number_of_steps` 0 trained 0 steps (now automatic, as CARE).
+- Noise2Void: validation patches were taken from the augmented list, so rotated copies of validation tiles were
+  trained on; patches are now split before augmentation (seeded).
+- `number_of_steps` larger than one pass over the patches now repeats the patches (as n2v and csbdeep cycled), since
+  CAREamics can only shorten an epoch.
+- Model folders were deleted without asking at section 4.1; now only with `overwrite_existing_model`.
+- Only TIFF files are read, in sorted order (other files stopped QC and prediction; the QC figure showed an arbitrary
+  "last" image); prediction no longer walks sub-folders while writing every result into one folder.
+- A stack while `Data_type` is `Single_Images` (or the reverse) is refused with a message.
+- Noise2Void: the QC report no longer fails when section 5.1 was not run.
+- CARE: the training report no longer needs two training images; the install cell restarts the runtime as section
+  1.2 says; `max_image_shear` is used (Augmentor shear was fixed at 20°); `rawdata.npz` is no longer left in the
+  parent folder.
+- Reports: the full version is printed (upstream printed `v 1`); any GPU is named (upstream: only "Tesla").
+- Section 6.2 shows any image of the results and any plane of a stack (upstream: a random image, plane 1, which
+  failed on one-plane stacks; CARE could not show stacks).
+
+- Images of any size are predicted (always in tiles, which CAREamics pads, as csbdeep did); whole-image prediction
+  refused sides that are not a multiple of 8.
+- A model folder that is, contains or lies inside the training data (or the pretrained model) is refused before
+  `overwrite` deletes anything.
+- Reports accept any characters in paths and names (characters the PDF fonts lack are written as `?`).
+- Interrupting training (kernel ■ in the notebook, Cancel in Fiji/napari) keeps the best and last weights and the
+  history saved so far; training (4.2) and the loss plot (5.1) run as soon as their cell runs.
+- Model names shorter than 5 characters no longer make the BioImage Model Zoo export fail; the training report is
+  written before the export, and an export failure is reported on its own.
+- Sections 5 and 6 refuse a model of the other notebook's algorithm and, with `Use_the_current_trained_model`, a
+  model folder not trained in this session.
+- Upstream's `#@markdown` instructions of each code cell are shown in its form; help texts are visible lines (Colab's
+  ipywidgets 7.7 has no tooltips).
+- Colab: the app's package is installed without its installer requirements (`--no-deps`), so Colab's PyTorch,
+  ipywidgets and pandas are kept; running the install cell again does not reinstall.
+
+### Text changes (listed in `tools/build_notebooks.py`)
+
+- CAREamics is named and cited in the introduction of both notebooks.
+- CARE 2D: the documented defaults (50 epochs, patch size 128) are corrected to those its code used (100, 64).
+- Noise2Void 2D: "see 4.3." points to section 5 (there is no section 4.3).
+- CARE 2D: "Data augmentation is performed here by Augmentor" now says the Augmentor operations are reimplemented
+  with scikit-image (Augmentor is still cited).
+- Notes for JupyterLab users after the Colab-only passages, and notes on the port (pretrained models, model folder,
+  NRMSE) after the sections they concern.

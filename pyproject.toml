@@ -1,0 +1,108 @@
+# Tool settings only: the package is built from setup.py (LabConstrictor template; no [build-system]
+# table, so pip keeps using setuptools and the installer's `pip install --no-deps` is unchanged).
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests", "tools"]
+# Template files (synced from LabConstrictor, never hand-edited here) and the deliberately bad guard fixtures.
+# tests/reference holds the upstream ZeroCostDL4Mic notebooks, byte for byte.
+extend-exclude = ["tests/guard_fixtures", "tests/reference", ".tools", ".template_sync", "app", "setup.py"]
+
+[tool.ruff.lint]
+# The MorphoBricks code standards (design v0.4 §9), as in CellPatcher and StarDist2D.
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # import sorting
+    "B",   # bugbear: likely bugs
+    "UP",  # modern syntax for the target Python
+    "NPY", # numpy-specific checks
+    "D",   # docstrings
+    "C90", # complexity (spec §9: at most 15)
+    "PLR0913", # at most 8 parameters
+    "PLR0915", # at most 50 statements
+    "ANN", # complete annotations
+    "PGH004", # a noqa names its rules, so the noqa ratchet sees every one
+]
+ignore = [
+    "D105", # magic methods need no docstring
+    "D107", # __init__ is documented on the class
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ruff.lint.pylint]
+max-args = 8
+max-statements = 50
+
+[tool.ruff.lint.isort]
+known-first-party = [
+    "labconstrictor_careamics",
+    "labconstrictor_careamics_lc_tools",
+    "code_rules",
+    "check",
+    "build_notebooks",
+]
+# Spec §9: annotations come with postponed evaluation (I002 enforces it).
+required-imports = ["from __future__ import annotations"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests are exempt from the annotation and docstring rules (as in CellPatcher and StarDist2D).
+"tests/**" = ["D", "ANN", "I002"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The package is imported from src/ without installing it (setup.py is rendered by the template);
+# tools/ holds check.py, the shared code_rules.py and build_notebooks.py.
+pythonpath = ["src", "tools", "tests"]
+markers = [
+    "slow: needs PyTorch and CAREamics (runs in CI too; never deleted or weakened)",
+]
+filterwarnings = [
+    # Lightning's advice for big datasets; the tests train on a few patches on purpose.
+    "ignore:.*does not have many workers.*",
+    "ignore:.*log_every_n_steps.*",
+]
+
+[tool.morphobricks.code-rules]
+# The shared tools/code_rules.py (spec §9), configured for this repository.
+owner = "labconstrictor_careamics"
+package = "src/labconstrictor_careamics"
+baseline = "tools/code_rules_baseline.json"
+
+[tool.morphobricks.code-rules.layers]
+# pure: no I/O, no UI; io: reads or writes files; ui: notebook and command line, no
+# computing; orchestration: ties the others together.
+"labconstrictor_careamics" = "orchestration"
+"labconstrictor_careamics.__main__" = "ui"
+"labconstrictor_careamics.augment" = "pure"
+"labconstrictor_careamics.bridge" = "orchestration"
+"labconstrictor_careamics.bridge_train" = "orchestration"
+"labconstrictor_careamics.cli" = "ui"
+"labconstrictor_careamics.config" = "pure"
+"labconstrictor_careamics.data" = "io"
+"labconstrictor_careamics.datasets" = "io"
+"labconstrictor_careamics.environment" = "io"
+"labconstrictor_careamics.history" = "io"
+"labconstrictor_careamics.metrics" = "pure"
+"labconstrictor_careamics.model" = "orchestration"
+"labconstrictor_careamics.notebook" = "ui"
+"labconstrictor_careamics.notebook.evaluation_steps" = "ui"
+"labconstrictor_careamics.notebook.forms" = "ui"
+"labconstrictor_careamics.notebook.prediction_steps" = "ui"
+"labconstrictor_careamics.notebook.session" = "ui"
+"labconstrictor_careamics.notebook.setup_steps" = "ui"
+"labconstrictor_careamics.notebook.training_steps" = "ui"
+"labconstrictor_careamics.patches" = "pure"
+"labconstrictor_careamics.plotting" = "ui"
+"labconstrictor_careamics.predict" = "orchestration"
+"labconstrictor_careamics.provenance" = "io"
+"labconstrictor_careamics.qc" = "orchestration"
+"labconstrictor_careamics.report" = "io"
+"labconstrictor_careamics.train" = "orchestration"

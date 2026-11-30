@@ -1,0 +1,16 @@
+python_version: "3.12"
+description: "CARE 2D (ZeroCostDL4Mic port on CAREamics): supervised restoration, quality control, BioImage Model Zoo export and prediction."
+# Packages that the PyTorch CUDA index also hosts (numpy, pillow, requests, ...) are not pinned here: the GPU lock
+# takes them from that index, where a PyPI-only version would make it fail (docs/plan.md, risk 2).
+dependencies:
+  - careamics==0.3.5
+  - torch==2.11.0
+  - torchvision==0.26.0
+  - pydantic==2.13.5  # 2.14 breaks the BioImage Model Zoo export (bioimageio.spec 0.5.12.0)
+  - scikit-image==0.26.0
+  - scipy==1.17.1
+  - tifffile==2026.3.3
+  - matplotlib==3.11.2
+  - pandas==3.1.1
+  - fpdf2==2.8.8
+  - pyyaml==6.0.3
