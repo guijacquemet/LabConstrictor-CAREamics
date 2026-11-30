@@ -81,3 +81,31 @@ def test_care_notebook(tmp_path):
         f"{folder}/Test - High SNR images",
         f"{folder}/Test - Low SNR images",
     )
+
+
+def test_a_model_of_the_other_algorithm_is_refused(tmp_path):
+    """Sections 5 and 6 refused nothing: the CARE notebook evaluated an older N2V model (notebook audit M1)."""
+    n2v = notebook.load_dependencies("n2v")
+    n2v.base_folder = tmp_path
+    run(notebook.download_example_data(n2v))
+    run(
+        notebook.training_parameters(n2v),
+        model_name="n2v_model",
+        number_of_epochs=1,
+        patch_size=64,
+        Use_Default_Advanced_Parameters=False,
+        batch_size=16,
+        number_of_steps=2,
+        accelerator="cpu",
+    )
+    run(notebook.prepare_training(n2v))
+    run(notebook.start_training(n2v))
+    care = notebook.load_dependencies("care")
+    care.base_folder = tmp_path
+    form = notebook.choose_qc_model(care).set(Use_the_current_trained_model=False, QC_model_folder="models/n2v_model")
+    assert form.run()
+    qc = notebook.quality_control(care).set(
+        Source_QC_folder="data/Noise2Void (2D)/Test - Images", Target_QC_folder="data/Noise2Void (2D)/Test - Images"
+    )
+    assert not qc.run()
+    assert not notebook.choose_qc_model(care).run()  # nothing trained in this session

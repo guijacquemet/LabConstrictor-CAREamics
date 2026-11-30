@@ -92,3 +92,25 @@ def test_version_cell_names_the_notebook():
         version = "".join(build_notebooks.build(nb)["cells"][0]["source"])
         assert f'notebook_name = "{nb.name}"' in version
         assert f'current_version = "{build_notebooks.VERSION}"' in version
+
+
+def test_colab_install_keeps_colab_packages():
+    """The app's requirements (torch, ipywidgets 8, pandas 3) must not replace Colab's: the package goes --no-deps."""
+    for nb in build_notebooks.NOTEBOOKS:
+        cell = build_notebooks.install_cell(nb)
+        assert '"--no-deps", "git+https://github.com/' in cell
+        assert f'installed == "{build_notebooks.VERSION}"' in cell
+        assert "exit(0)" in cell
+
+
+def test_every_upstream_markdown_instruction_is_in_the_forms(monkeypatch):
+    """Upstream's #@markdown lines inside the form cells are shown as headings (notebook audit M2)."""
+    for algorithm, nb in NOTEBOOKS.items():
+        reference = json.loads((build_notebooks.ROOT / "tests" / "reference" / nb.reference).read_text())
+        for index, step in FORM_STEPS.items():
+            form = form_of(monkeypatch, algorithm, step)
+            shown = " ".join(row.value for row in form.rows if type(row).__name__ == "HTML")
+            source = "".join(reference["cells"][index]["source"]).splitlines()
+            lines = [re.sub(r"^\s*#\s*@markdown\s*#*\s*", "", line).strip() for line in source if "@markdown" in line]
+            for line in lines[1:] if index != 21 or algorithm == "care" else lines:
+                assert line.replace('"', "&quot;") in shown, f"{algorithm} cell {index}: {line!r}"

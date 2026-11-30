@@ -9,7 +9,7 @@ import argparse
 from collections.abc import Sequence
 from pathlib import Path
 
-from labconstrictor_careamics import config, model, predict, qc, train
+from labconstrictor_careamics import config, data, environment, model, predict, provenance, qc, train
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -43,29 +43,44 @@ def _train(arguments: argparse.Namespace) -> None:
     folder: Path = arguments.model_folder
     if folder.exists():
         raise SystemExit(f"{folder} exists: choose a new model folder")
+    accelerator = environment.accelerator(arguments.accelerator)
+    train.check_model_folder(folder, [arguments.source, getattr(arguments, "target", None)])
     if arguments.command == "train-n2v":
         settings: config.N2VSettings | config.CARESettings = config.N2VSettings(arguments.epochs, arguments.patch_size)
-        data = train.prepare_n2v(arguments.source, settings, augmentation=True)  # type: ignore[arg-type]
+        training = train.prepare_n2v(arguments.source, settings, augmentation=True)  # type: ignore[arg-type]
     else:
         settings = config.CARESettings(arguments.epochs, arguments.patch_size, arguments.patches)
-        data = train.prepare_care(arguments.source, arguments.target, settings, config.CAREAugmentation())
+        training = train.prepare_care(arguments.source, arguments.target, settings, config.CAREAugmentation())
     network = model.Network(
         folder.name,
-        data.patch_size,
+        training.patch_size,
         settings.batch_size,
         settings.number_of_epochs,
-        data.steps,
+        training.steps,
         settings.initial_learning_rate,
         train.DEFAULT_SEED,
-        arguments.accelerator,
+        accelerator,
     )
 
     def on_epoch(epoch: int, logs: dict[str, float]) -> None:
         print(f"epoch {epoch + 1}: val_loss {logs.get('val_loss', 0.0):.4f}")
 
-    careamist = train.build(data, folder, network, settings, train.Hooks(on_epoch=on_epoch))
-    result = train.train(careamist, data, folder, settings.batch_size, train.DEFAULT_SEED)
-    train.export_bmz(careamist, folder, folder.name, data.split.x_val[0], "Trained with the command line.")
+    careamist = train.build(training, folder, network, settings, train.Hooks(on_epoch=on_epoch))
+    result = train.train(careamist, training, folder, settings.batch_size, train.DEFAULT_SEED)
+    train.export_bmz(careamist, folder, folder.name, training.split.x_val[0], "Trained with the command line.")
+    inputs = data.image_files(arguments.source, "training source")
+    provenance.write_run_file(
+        folder,
+        "train",
+        {
+            "command": arguments.command,
+            "settings": settings,
+            "source": arguments.source,
+            "target": getattr(arguments, "target", None),
+        },
+        inputs,
+        environment.collect(),
+    )
     print(f"model saved in {folder} ({result.seconds:.0f} s)")
 
 
@@ -77,6 +92,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     elif arguments.command == "predict":
         data_type = "Stacks" if arguments.stacks else "Single_Images"
         written = predict.predict_folder(model.load(arguments.model), arguments.data, arguments.results, data_type)
+        provenance.write_run_file(
+            arguments.results,
+            "predict",
+            {"model": arguments.model, "data_type": data_type},
+            data.image_files(arguments.data),
+            environment.collect(),
+        )
         print(f"{len(written)} image(s) restored into {arguments.results}")
     else:
         result = qc.run_qc(
@@ -85,6 +107,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             arguments.target,
             qc.qc_folder(arguments.model),
             arguments.model.name,
+        )
+        inputs = [pair[0] for pair in data.image_pairs(arguments.source, arguments.target, "quality control")]
+        provenance.write_run_file(
+            result.qc_folder, "quality_control", {"model": arguments.model}, inputs, environment.collect()
         )
         print(f"QC table: {result.table}")
     return 0

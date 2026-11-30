@@ -37,6 +37,11 @@ def mount_drive() -> None:
         return
     from google.colab import drive  # type: ignore[import-not-found]
 
+    print("* Follow the instructions")
+    print(
+        '* Click on "Files" site on the right. Refresh the site. Your Google Drive folder should now be available '
+        'here as "drive".'
+    )
     drive.mount("/content/gdrive")
 
 

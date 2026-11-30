@@ -96,3 +96,27 @@ def test_shipped_example_data_is_found(tmp_path):
         dataset = datasets.DATASETS[algorithm]
         assert data.image_files(folder / dataset.training_source)
         assert data.image_files(folder / dataset.qc_source)
+
+
+def test_reports_accept_any_characters(tmp_path):
+    from labconstrictor_careamics import report
+
+    folder = tmp_path / "Łukasz_模型"
+    folder.mkdir()
+    environment = EnvironmentInfo({"careamics": "0.3.5"}, "Linux x86_64", "CPU")
+    training = report.TrainingReport(
+        "care",
+        folder,
+        "0.0.1",
+        (("number_of_epochs", 1), ("batch_size", 2)),
+        10,
+        (64, 64),
+        32,
+        "none",
+        (("Training_source", folder),),
+        False,
+        environment,
+    )
+    assert report.write_training_report(training, "modèle_Ł").is_file()
+    rows = [{"image #": "Ł.tif", "value": 0.5}]
+    assert report.write_qc_report("n2v", folder, "Ł", rows, (folder / "none.png", folder / "none.png")).is_file()

@@ -11,12 +11,15 @@ Zoo zip** exported by CAREamics.
 
 from __future__ import annotations
 
+import functools
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from labconstrictor_careamics import config
+import numpy as np
+
+from labconstrictor_careamics import config, data
 
 if TYPE_CHECKING:
     from careamics import CAREamist
@@ -170,11 +173,29 @@ def load(path: Path, weights: str = "best") -> CAREamist:
     return careamist
 
 
+@functools.lru_cache(maxsize=1)
 def scratch_folder() -> Path:
-    """Return the folder CAREamics may write prediction logs into (one per user, in the temporary folder)."""
-    folder = Path(tempfile.gettempdir()) / "labconstrictor_careamics"
-    folder.mkdir(parents=True, exist_ok=True)
-    return folder
+    """Return the folder CAREamics may write prediction logs into: a new temporary folder for each process.
+
+    A fixed shared folder failed for a second user of the same computer and mixed the logs of parallel runs.
+    """
+    return Path(tempfile.mkdtemp(prefix="labconstrictor_careamics_"))
+
+
+def predict_array(careamist: CAREamist, plane: np.ndarray, tile: int, overlap: int) -> np.ndarray:
+    """Return CAREamics' prediction of one 2D plane, always in tiles (CAREamics pads only tiled predictions).
+
+    Whole-image prediction refuses sides that are not a multiple of 2**depth (37 × 41, 301 × 257...); upstream padded
+    and cropped. Tiles larger than the plane are reduced by CAREamics.
+    """
+    predictions, _ = careamist.predict(
+        np.ascontiguousarray(plane[None], np.float32),
+        axes="SYX",
+        data_type="array",
+        tile_size=(tile, tile),
+        tile_overlap=(overlap, overlap),
+    )
+    return np.asarray(predictions[0], np.float32).reshape(plane.shape)
 
 
 def quiet() -> None:
@@ -224,7 +245,5 @@ def save_configuration(careamist: CAREamist, model_folder: Path) -> Path:
     """Write the model's CAREamics configuration as ``careamics.yaml`` (CAREamics keeps it only in checkpoints)."""
     import yaml
 
-    path = Path(model_folder) / CONFIG_FILE
-    data = careamist.config.model_dump(mode="json", exclude_none=True)
-    path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
-    return path
+    text = yaml.safe_dump(careamist.config.model_dump(mode="json", exclude_none=True), sort_keys=False)
+    return data.atomic_write(Path(model_folder) / CONFIG_FILE, lambda temporary: temporary.write_text(text, "utf-8"))

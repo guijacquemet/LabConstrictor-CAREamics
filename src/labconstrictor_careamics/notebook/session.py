@@ -44,6 +44,7 @@ class Session:
     example_figure: Path | None = None
     last_prediction_folder: tuple[Path, Path] | None = None
     augmented_folder: Path | None = None
+    trained: bool = False
 
     def __post_init__(self) -> None:
         if self.algorithm not in NETWORKS:
@@ -95,7 +96,7 @@ class Session:
             If the path is not a model of this app.
         """
         if use_current:
-            if self.model_folder is None or not model.is_model_folder(self.model_folder):
+            if not self.trained or self.model_folder is None or not model.is_model_folder(self.model_folder):
                 raise ValueError("no model was trained in this session: untick the box and give a model folder")
             return self.model_folder
         folder = self.path(folder_text)

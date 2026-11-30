@@ -66,10 +66,20 @@ class TrainingReport:
 
 
 def _pdf(header: str) -> FPDF:
-    """Return a new A4 page with the bold header and today's date."""
+    """Return a new A4 page with the bold header and today's date.
+
+    The built-in PDF fonts know only Latin-1 (cp1252) characters; any other character (a path such as ``Łukasz`` or
+    ``模型``) is written as ``?`` instead of stopping the report.
+    """
     from fpdf import FPDF
 
-    pdf = FPDF()
+    class _LenientPDF(FPDF):
+        def normalize_text(self, text: str) -> str:
+            if not self.is_ttf_font and self.core_fonts_encoding:
+                return text.encode(self.core_fonts_encoding, "replace").decode("latin-1")
+            return super().normalize_text(text)
+
+    pdf = _LenientPDF()
     pdf.add_page()
     pdf.set_font("helvetica", size=11, style="B")
     pdf.multi_cell(180, 5, text=f"{header}\nDate: {datetime.date.today().isoformat()}", align="L")

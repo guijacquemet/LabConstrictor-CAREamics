@@ -39,21 +39,25 @@ def test_n2v_patches_are_reproducible_and_use_stacks():
 
 def test_care_patches_count_split_and_alignment():
     rng = np.random.default_rng(0)
-    target = np.zeros((80, 80), np.float32)
-    target[20:60, 20:60] = 10
-    source = target + rng.normal(size=target.shape).astype(np.float32)
+    target = rng.uniform(0, 10, (80, 80)).astype(np.float32)
+    source = target + 5.0
     split = patches.care_patches([(source, target)] * 2, 16, 10, 10, seed=0)
     assert split.n_patches == 20 and len(split.x_val) == 2
     assert split.y_train is not None and split.y_train.shape == split.x_train.shape
-    # Every patch sees the foreground (csbdeep's background filter) and source/target stay aligned.
-    assert all(patch.max() > 0 for patch in split.y_train)
-    np.testing.assert_allclose(split.x_train - split.y_train, (split.x_train - split.y_train), atol=0)
+    # Source and target patches come from the same positions.
+    np.testing.assert_allclose(split.x_train - split.y_train, 5.0, atol=1e-5)
+    np.testing.assert_allclose(split.x_val - split.y_val, 5.0, atol=1e-5)
 
 
-def test_care_patches_refuse_an_empty_target():
+def test_care_patches_are_uniform_as_upstream():
+    """CARE 2D 1.15.3 passed patch_filter=None: background patches are kept, even an empty target trains."""
     zeros = np.zeros((64, 64), np.float32)
-    with pytest.raises(ValueError, match="empty"):
-        patches.random_pairs(zeros, zeros, 16, 5, np.random.default_rng(0))
+    x, y = patches.random_pairs(zeros, zeros, 16, 5, np.random.default_rng(0))
+    assert x.shape == (5, 16, 16)
+    target = np.zeros((200, 200), np.float32)
+    target[:20, :20] = 1
+    _, y = patches.random_pairs(target, target, 16, 200, np.random.default_rng(1))
+    assert (y.max(axis=(1, 2)) == 0).mean() > 0.5
 
 
 def test_care_patches_refuse_different_shapes():

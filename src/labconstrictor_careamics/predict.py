@@ -1,8 +1,8 @@
 """Predict with a trained model: single images and stacks (section 6.1, cell 37 of both notebooks).
 
-Stacks are predicted plane by plane, as upstream. Large planes are predicted in tiles (256 × 256, 48 pixels of
-overlap) so that memory stays bounded; small planes in one piece. Outputs are float32 ImageJ TIFFs with the input's
-file name in the results folder.
+Stacks are predicted plane by plane, as upstream. Planes are predicted in tiles (256 × 256, 48 pixels of overlap),
+so that memory stays bounded and images of any size work (CAREamics pads only tiled predictions). Outputs are
+float32 ImageJ TIFFs with the input's file name in the results folder.
 
 Differences from upstream: the data folder is read without its sub-folders (upstream walked them but wrote every
 result into one folder, so equal names overwrote each other); only TIFF files are read; a stack found while
@@ -18,15 +18,13 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from labconstrictor_careamics import data
+from labconstrictor_careamics import data, model
 
 if TYPE_CHECKING:
     from careamics import CAREamist
 
 TILE = 256
 OVERLAP = 48
-TILE_ABOVE = 512
-"""Planes with a side longer than this are predicted in tiles."""
 DATA_TYPES = ("Single_Images", "Stacks")
 
 
@@ -46,16 +44,8 @@ class Hooks:
 
 
 def predict_plane(careamist: CAREamist, plane: np.ndarray) -> np.ndarray:
-    """Return the prediction of one 2D plane (float32, the intensity scale of the training data)."""
-    tiled = max(plane.shape) > TILE_ABOVE
-    predictions, _ = careamist.predict(
-        np.ascontiguousarray(plane[None], np.float32),
-        axes="SYX",
-        data_type="array",
-        tile_size=(TILE, TILE) if tiled else None,
-        tile_overlap=(OVERLAP, OVERLAP),
-    )
-    return np.asarray(predictions[0], np.float32).reshape(plane.shape)
+    """Return the prediction of one 2D plane (float32, the intensity scale of the training data), any size."""
+    return model.predict_array(careamist, np.asarray(plane, np.float32), TILE, OVERLAP)
 
 
 def predict_image(careamist: CAREamist, image: np.ndarray, hooks: Hooks | None = None) -> np.ndarray:

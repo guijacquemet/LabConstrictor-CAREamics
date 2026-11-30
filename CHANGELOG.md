@@ -59,10 +59,27 @@ the template's workflow at each release.
 - Section 6.2 shows any image of the results and any plane of a stack (upstream: a random image, plane 1, which
   failed on one-plane stacks; CARE could not show stacks).
 
+- Images of any size are predicted (always in tiles, which CAREamics pads, as csbdeep did); whole-image prediction
+  refused sides that are not a multiple of 8.
+- A model folder that is, contains or lies inside the training data (or the pretrained model) is refused before
+  `overwrite` deletes anything.
+- Reports accept any characters in paths and names (characters the PDF fonts lack are written as `?`).
+- Interrupting training (kernel ■ in the notebook, Cancel in Fiji/napari) keeps the best and last weights and the
+  history saved so far; training (4.2) and the loss plot (5.1) run as soon as their cell runs.
+- Model names shorter than 5 characters no longer make the BioImage Model Zoo export fail; the training report is
+  written before the export, and an export failure is reported on its own.
+- Sections 5 and 6 refuse a model of the other notebook's algorithm and, with `Use_the_current_trained_model`, a
+  model folder not trained in this session.
+- Upstream's `#@markdown` instructions of each code cell are shown in its form; help texts are visible lines (Colab's
+  ipywidgets 7.7 has no tooltips).
+- Colab: the app's package is installed without its installer requirements (`--no-deps`), so Colab's PyTorch,
+  ipywidgets and pandas are kept; running the install cell again does not reinstall.
+
 ### Text changes (listed in `tools/build_notebooks.py`)
 
 - CAREamics is named and cited in the introduction of both notebooks.
 - CARE 2D: the documented defaults (50 epochs, patch size 128) are corrected to those its code used (100, 64).
+- Noise2Void 2D: "see 4.3." points to section 5 (there is no section 4.3).
 - CARE 2D: "Data augmentation is performed here by Augmentor" now says the Augmentor operations are reimplemented
   with scikit-image (Augmentor is still cited).
 - Notes for JupyterLab users after the Colab-only passages, and notes on the port (pretrained models, model folder,

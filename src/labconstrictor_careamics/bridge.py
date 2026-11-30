@@ -126,7 +126,10 @@ def restore_folder(data_folder: Path, result_folder: Path, choice: ModelChoice) 
     rows = []
     for index, path in enumerate(files):
         hooks.report(index / len(files), f"{path.name} ({index + 1}/{len(files)})")
-        image = data.read_image(path)
+        try:
+            image = data.read_image(path)
+        except ValueError as problem:
+            raise tool_error("wrong_dimensions", str(problem)) from None
         written = data.write_tiff(result_folder / path.name, predict.predict_image(careamist, image))
         rows.append({"file": path.name, "shape": "x".join(str(n) for n in image.shape), "output": str(written)})
     settings = {"model": choice.path(), "weights": choice.weights, "data_folder": data_folder}
@@ -143,10 +146,14 @@ def quality_control(choice: ModelChoice, sources: Path, targets: Path) -> tuple[
     careamist = load(choice)
     path = choice.path()
     output = qc.qc_folder(path) if path.is_dir() else path.with_name(f"{path.stem}_QC")
+    name = path.name if path.is_dir() else path.stem
     try:
-        result = qc.run_qc(careamist, Path(sources), Path(targets), output, path.stem, tool_hooks())
+        result = qc.run_qc(careamist, Path(sources), Path(targets), output, name, tool_hooks())
     except (ValueError, FileNotFoundError) as problem:
         raise tool_error("invalid_parameter", str(problem)) from None
+    inputs = [pair[0] for pair in data.image_pairs(Path(sources), Path(targets), "quality control")]
+    settings = {"model": path, "weights": choice.weights, "sources": sources, "targets": targets}
+    provenance.write_run_file(output, "quality_control", settings, inputs, environment.collect())
     mean = float(np.mean([row["Prediction v. GT mSSIM"] for row in result.rows]))
     return result.rows, f"QC of {len(result.rows)} image(s): mean prediction mSSIM {mean:.3f}. Table: {result.table}"
 

@@ -139,3 +139,27 @@ def test_tensorflow_models_are_refused_with_a_message(tmp_path):
     (tmp_path / "weights_best.h5").write_bytes(b"")
     with pytest.raises(FileNotFoundError, match="TensorFlow"):
         model.weights_file(tmp_path)
+
+
+@pytest.mark.parametrize("shape", [(37, 41), (301, 257), (513, 600)])
+def test_any_image_size_is_predicted(n2v_model, care_model, shape):
+    """Whole-image prediction refused sides that are not multiples of 2**depth (code audit H1); tiles pad them."""
+    image = np.random.default_rng(0).normal(100, 10, shape).astype(np.float32)
+    for root in (n2v_model[0], care_model[0]):
+        assert predict.predict_plane(model.load(root / "model"), image).shape == shape
+
+
+def test_overwrite_never_deletes_the_training_data(tmp_path):
+    """A model folder equal to, inside or containing the data is refused before anything is deleted (audit H2)."""
+    data_folder = tmp_path / "X" / "Training"
+    data_folder.mkdir(parents=True)
+    for folder in (data_folder, tmp_path / "X", data_folder / "models" / "m"):
+        with pytest.raises(ValueError, match="overlaps"):
+            train.check_model_folder(folder, [data_folder, None])
+    train.check_model_folder(tmp_path / "models" / "m", [data_folder])
+
+
+def test_short_model_names_export(care_model, tmp_path):
+    """The BioImage Model Zoo needs names of 5 characters; 'abc' used to fail after training (notebook audit H3)."""
+    root, data, _, careamist = care_model
+    assert train.export_bmz(careamist, tmp_path, "abc", data.split.x_val[0], "test").is_file()

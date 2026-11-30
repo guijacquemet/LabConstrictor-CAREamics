@@ -67,7 +67,7 @@ TITLES = {
     21: "Data augmentation",
     30: "Choose the model to evaluate",
     37: "Generate prediction(s) from unseen dataset",
-    39: "Display an input and its corresponding predicted output",
+    39: "Run this cell to display a randomly chosen input and its corresponding predicted output.",
 }
 """Cell titles where upstream's first heading is a field label or differs between the two notebooks."""
 
@@ -78,6 +78,12 @@ CAREAMICS_SOURCE = (
     " (documentation: https://careamics.github.io). Please also cite CAREamics when you use it."
 )
 COMMON_NOTES = {
+    1: LOCAL_NOTE.format(
+        text="run a cell with its ▶ button or Shift+Enter; the code of each cell is hidden (it is in the "
+        "`labconstrictor_careamics` package). Most cells show a form: fill it in, then click its button (Run, Plot, "
+        "Show...) to run the step; training (4.2) and the loss plot (5.1) start as soon as their cell runs. Your files "
+        "are on your computer, and relative paths start from `~/LabConstrictor-CAREamics`."
+    ),
     4: LOCAL_NOTE.format(
         text="the app installed CAREamics and its dependencies already; the cell below does nothing outside Colab."
     ),
@@ -94,17 +100,20 @@ COMMON_NOTES = {
         text="the pretrained model must be a model folder written by this app (`weights_best.ckpt`, "
         "`weights_last.ckpt`) or a CAREamics BioImage Model Zoo `.zip`, of the same kind as the model "
         "you train. Models trained with the TensorFlow ZeroCostDL4Mic notebooks (`.h5` weights) "
-        "cannot be loaded by CAREamics."
+        "cannot be loaded by CAREamics. The learning rate is recovered from models trained with this app, as from "
+        "ZeroCostDL4Mic models."
     ),
     25: PORT_NOTE.format(
         text="if a model of the same name exists, tick `overwrite_existing_model` to replace it (the "
-        "notebook no longer deletes it without asking)."
+        "notebook no longer deletes it without asking). A model folder that overlaps your data is refused."
     ),
     27: PORT_NOTE.format(
         text="the model folder holds `weights_best.ckpt` and `weights_last.ckpt`, the training "
         "history and report, and a BioImage Model Zoo zip (`<model_name>_BMZ.zip`) that napari "
         "(napari-careamics), the app's Fiji and napari tools, and the BioImage Model Zoo can open. "
-        "The Fiji CSBDeep/N2V plugins (TensorFlow) cannot open it."
+        "The Fiji CSBDeep/N2V plugins (TensorFlow) cannot open it. In the app, the model is saved on your computer in "
+        "`model_path`. Training starts as soon as the cell runs; interrupting the kernel (■) stops it and keeps the "
+        "weights saved so far."
     ),
     33: PORT_NOTE.format(
         text="NRMSE is now the root mean squared error of the normalised images. ZeroCostDL4Mic "
@@ -116,7 +125,7 @@ COMMON_NOTES = {
 N2V_NOTES = {
     **COMMON_NOTES,
     17: PORT_NOTE.format(
-        text="the defaults point to the example dataset of the cell above. `number_of_steps` 0 means "
+        text="the defaults point to the example dataset of the next cell. `number_of_steps` 0 means "
         "one pass over the patches per epoch. New, optional: `Use_N2V2` (N2V2, Höck et al. 2022, "
         "fewer checkerboard artefacts), `struct_n2v_axes` / `struct_n2v_span` (structN2V, Broaddus "
         "et al. 2020, for noise correlated along rows or columns), and `accelerator` (`auto` uses the "
@@ -126,7 +135,7 @@ N2V_NOTES = {
 CARE_NOTES = {
     **COMMON_NOTES,
     17: PORT_NOTE.format(
-        text="the defaults point to the example dataset of the cell above. `accelerator` (new) "
+        text="the defaults point to the example dataset of the next cell. `accelerator` (new) "
         "chooses the device; `auto` uses the GPU when there is one. CAREamics trains CARE with a mean "
         "absolute error loss (csbdeep used a probabilistic Laplace loss) and normalises the images "
         "with the mean and standard deviation of the training set."
@@ -139,6 +148,7 @@ N2V_CHANGES = {
             f"<font size = 4>And source code found in: https://github.com/juglab/n2v\n\n{CAREAMICS_SOURCE}\n",
         ),
     ),
+    17: (("Evaluate the performance after training (see 4.3.).", "Evaluate the performance after training (see 5)."),),
 }
 CARE_CHANGES = {
     0: (
@@ -163,7 +173,8 @@ CARE_CHANGES = {
     ),
 }
 """The only edits to upstream's markdown, by cell index: CAREamics is named and cited; CARE 2D's documented defaults
-(50 epochs, patch 128) are corrected to those its code used (100, 64); Augmentor is reimplemented."""
+(50 epochs, patch 128) are corrected to those its code used (100, 64); Augmentor is reimplemented; Noise2Void's
+"see 4.3." points to section 5 (there is no section 4.3)."""
 
 NOTEBOOKS = (
     Notebook(
@@ -193,7 +204,8 @@ def extra_log(notebook: Notebook) -> str:
         f"<font size = 4>**LabConstrictor-CAREamics v{VERSION}** (port of {notebook.network} "
         f"{notebook.reference.rsplit('_', 1)[1].removesuffix('.ipynb')}): the notebook runs on CAREamics (PyTorch), "
         "locally in JupyterLab (LabConstrictor installer) and on Google Colab; the code lives in the "
-        "`labconstrictor_careamics` package, also used by the Fiji and napari tools. Every difference from "
+        "`labconstrictor_careamics` package, also used by the Fiji and napari tools. The entries below describe the "
+        "TensorFlow ZeroCostDL4Mic notebook. Every difference from "
         f"ZeroCostDL4Mic is listed in the [CHANGELOG](https://github.com/{REPOSITORY}/blob/main/CHANGELOG.md)."
     )
 
@@ -238,8 +250,11 @@ def version_cell(notebook: Notebook) -> str:
 def install_cell(notebook: Notebook) -> str:
     """Return section 1.1: install on Colab only (the app installed everything locally), then restart the runtime.
 
-    Colab's own PyTorch is kept when CAREamics accepts it (torch < 2.14 and torchvision ≤ 0.26); otherwise torch
-    2.11 / torchvision 0.26 come from the PyTorch CUDA index, so pip does not pull a CPU or mismatched build.
+    The app's package is installed with ``--no-deps``: its requirements (written by the template for the installer:
+    torch, ipywidgets 8, pandas 3...) would replace Colab's own packages. CAREamics and the few packages Colab lacks
+    are installed explicitly. Colab's PyTorch is kept when CAREamics accepts it (torch < 2.14, torchvision <= 0.26);
+    otherwise torch 2.11 / torchvision 0.26 come from the PyTorch CUDA index. Running the cell again once this version
+    is installed does nothing (no second restart).
     """
     packages = ", ".join(f'"{package}"' for package in COLAB_PACKAGES)
     fallback = ", ".join(f'"{package}"' for package in TORCH_FALLBACK)
@@ -248,20 +263,26 @@ import subprocess
 import sys
 
 if "google.colab" in sys.modules:
-    from importlib.metadata import version
+    from importlib.metadata import PackageNotFoundError, version
 
     def _release(name):
         return tuple(int(part) for part in version(name).split("+")[0].split(".")[:2])
 
-    pip = [sys.executable, "-m", "pip", "install", "-q"]
-    if _release("torch") >= (2, 14) or _release("torchvision") > (0, 26):
-        print("Colab's PyTorch is too new for CAREamics 0.3.5: installing torch 2.11 (CUDA 12.8).")
-        subprocess.run([*pip, {fallback}, "--index-url", "{TORCH_INDEX}"], check=True)
-    packages = [{packages}, "git+https://github.com/{REPOSITORY}@{VERSION}"]
-    subprocess.run([*pip, *packages], check=True)
-    subprocess.run([sys.executable, "-m", "pip", "check"], check=False)
-    print("Installed: the runtime now restarts (section 1.2).")
-    exit(0)
+    try:
+        installed = version("labconstrictor_careamics")
+    except PackageNotFoundError:
+        installed = None
+    if installed == "{VERSION}":
+        print("LabConstrictor-CAREamics {VERSION} is already installed: continue with section 1.3.")
+    else:
+        pip = [sys.executable, "-m", "pip", "install", "-q"]
+        if _release("torch") >= (2, 14) or _release("torchvision") > (0, 26):
+            print("Colab's PyTorch is too new for CAREamics 0.3.5: installing torch 2.11 (CUDA 12.8).")
+            subprocess.run([*pip, {fallback}, "--index-url", "{TORCH_INDEX}"], check=True)
+        subprocess.run([*pip, {packages}], check=True)
+        subprocess.run([*pip, "--no-deps", "git+https://github.com/{REPOSITORY}@{VERSION}"], check=True)
+        print("Installed: the runtime now restarts (section 1.2).")
+        exit(0)
 else:
     print("Running locally: LabConstrictor-CAREamics and its dependencies were installed with the app.")
 """
@@ -269,8 +290,9 @@ else:
 
 EXAMPLE_CELL = "# @title Download the example dataset (optional)\nnotebook.download_example_data(session);\n"
 EXAMPLE_NOTE = PORT_NOTE.format(
-    text="the cell below copies a small part of the lab's example dataset (Zenodo, CC-BY 4.0) into `data/`, so this "
-    "works offline; tick `download_full_dataset` to download all of it."
+    text="the cell below puts the lab's example dataset (Zenodo, CC-BY 4.0) into `data/`. In the app it copies a "
+    "small part shipped with the app, so it works offline (tick `download_full_dataset` for all of it); on Colab it "
+    "downloads the whole dataset (9 MB for Noise2Void, 179 MB for CARE)."
 )
 
 

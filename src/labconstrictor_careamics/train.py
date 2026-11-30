@@ -24,6 +24,7 @@ if TYPE_CHECKING:
 
 DEFAULT_SEED = 42
 BMZ_SUFFIX = "_BMZ.zip"
+MIN_BMZ_NAME = 5
 
 
 @dataclass(frozen=True)
@@ -67,7 +68,8 @@ def prepare_n2v(
 ) -> TrainingData:
     """Return the Noise2Void patches of the images in *source* (2D images or stacks), as 1.16.2's cell 26."""
     images = [data.read_image(path).astype(np.float32) for path in data.image_files(source, "training source")]
-    decision = config.decide_patch_size(settings.patch_size, images[0].shape)
+    smallest = min(min(image.shape[-2:]) for image in images)
+    decision = config.decide_patch_size(settings.patch_size, (smallest, smallest))
     split = patches.n2v_patches(images, decision.patch_size, augmentation, settings.percentage_validation, seed)
     steps = config.steps_per_epoch(len(split.x_train), settings.batch_size, settings.number_of_steps)
     return TrainingData("n2v", split, decision.patch_size, steps, len(images), images[0].shape, decision.notes)
@@ -112,13 +114,7 @@ def prepare_care(
         ]
         pairs = augment.augment_dataset(planes, augmentation, seed)
         if save_to is not None:
-            for index, (augmented_source, augmented_target) in enumerate(pairs):
-                data.write_tiff(
-                    Path(save_to) / "Training_source_augmented" / f"augmented_{index:04d}.tif", augmented_source
-                )
-                data.write_tiff(
-                    Path(save_to) / "Training_target_augmented" / f"augmented_{index:04d}.tif", augmented_target
-                )
+            save_augmented(pairs, Path(save_to))
     smallest = min(min(pair[0].shape[-2:]) for pair in pairs)
     decision = config.decide_patch_size(settings.patch_size, (smallest, smallest))
     split = patches.care_patches(
@@ -126,6 +122,40 @@ def prepare_care(
     )
     steps = config.steps_per_epoch(len(split.x_train), settings.batch_size, settings.number_of_steps)
     return TrainingData("care", split, decision.patch_size, steps, len(pairs), pairs[0][0].shape, decision.notes)
+
+
+def save_augmented(pairs: list[tuple[np.ndarray, np.ndarray]], folder: Path) -> None:
+    """Write augmented pairs to ``Training_source_augmented`` / ``Training_target_augmented`` in *folder*.
+
+    Files of an earlier, larger run (``augmented_*.tif``) are removed first, so the folders hold this run only.
+    """
+    for name in ("Training_source_augmented", "Training_target_augmented"):
+        for stale in (folder / name).glob("augmented_*.tif"):
+            stale.unlink()
+    for index, (source, target) in enumerate(pairs):
+        data.write_tiff(folder / "Training_source_augmented" / f"augmented_{index:04d}.tif", source)
+        data.write_tiff(folder / "Training_target_augmented" / f"augmented_{index:04d}.tif", target)
+
+
+def check_model_folder(model_folder: Path, inputs: list[Path | None]) -> None:
+    """Refuse a model folder that is, contains or lies inside an input folder (training data, pretrained model).
+
+    Replacing such a folder (``overwrite``) would delete the training data.
+
+    Raises
+    ------
+    ValueError
+        If the model folder overlaps one of *inputs*.
+    """
+    for folder in inputs:
+        if folder is not None:
+            try:
+                data.check_separate_folders(folder, model_folder)
+            except ValueError:
+                raise ValueError(
+                    f"the model folder {model_folder} overlaps {folder}: replacing it would delete your data. "
+                    "Choose another model_path or model_name."
+                ) from None
 
 
 def _callback(hooks: Hooks) -> object:
@@ -221,9 +251,20 @@ def finish_model_folder(careamist: CAREamist, model_folder: Path) -> None:
     best = Path(callback.best_model_path) if callback and callback.best_model_path else last
     if last is None or not last.is_file():
         raise RuntimeError("training stopped before the first epoch ended: no weights were saved")
-    shutil.copy2(best if best and best.is_file() else last, Path(model_folder) / model.WEIGHTS["best"])
-    shutil.copy2(last, Path(model_folder) / model.WEIGHTS["last"])
+    best = best if best and best.is_file() else last
+    data.atomic_write(Path(model_folder) / model.WEIGHTS["best"], lambda temporary: shutil.copy2(best, temporary))
+    data.atomic_write(Path(model_folder) / model.WEIGHTS["last"], lambda temporary: shutil.copy2(last, temporary))
     model.save_configuration(careamist, model_folder)
+
+
+def save_partial(careamist: CAREamist, model_folder: Path) -> bool:
+    """After an interruption: keep the weights and the training history saved so far; return whether any were."""
+    try:
+        finish_model_folder(careamist, model_folder)
+        history.write_history(model_folder, losses(careamist))
+    except (RuntimeError, OSError, KeyError, ValueError):
+        return False
+    return True
 
 
 def export_bmz(
@@ -235,6 +276,8 @@ def export_bmz(
     size = example.shape[-1] // 8 * 8
     sample = np.ascontiguousarray(example[None, :size, :size], np.float32)
     friendly = re.sub(r"[^A-Za-z0-9_()-]", "_", model_name)
+    if len(friendly) < MIN_BMZ_NAME:  # the BioImage Model Zoo needs names of at least 5 characters
+        friendly = f"{friendly}_model"
     path = Path(model_folder) / f"{model_name}{BMZ_SUFFIX}"
     careamist.export_to_bmz(
         path_to_archive=path,

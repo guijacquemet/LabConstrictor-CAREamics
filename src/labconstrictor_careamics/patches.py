@@ -2,7 +2,7 @@
 
 Noise2Void: every image is cut into non-overlapping square tiles (n2v's ``N2V_DataGenerator``); with augmentation each
 tile also gives its 3 rotations and their mirror images (8 patches per tile). CARE: ``number_of_patches`` random patch
-pairs per image pair, away from the background (csbdeep's ``create_patches`` with ``no_background_patches``).
+pairs per image pair, drawn uniformly (csbdeep's ``create_patches`` with ``patch_filter=None``, as CARE 2D 1.15.3).
 
 Difference from upstream: patches are split into training and validation **before** augmentation (1.16.2 split the
 augmented list, so rotated copies of a validation tile were trained on) and with a seeded generator.
@@ -15,10 +15,6 @@ from dataclasses import dataclass
 import numpy as np
 
 from labconstrictor_careamics.config import validation_count
-
-BACKGROUND_THRESHOLD = 0.4
-BACKGROUND_PERCENTILE = 99.9
-"""csbdeep's ``no_background_patches(threshold=0.4, percentile=99.9)``, applied to the target image."""
 
 
 @dataclass(frozen=True)
@@ -85,38 +81,27 @@ def n2v_patches(
     return PatchSplit(np.ascontiguousarray(x_train), np.ascontiguousarray(x_val))
 
 
-def foreground_mask(target: np.ndarray, size: int) -> np.ndarray:
-    """Return where a patch centred there holds signal: csbdeep's ``no_background_patches`` on the target image."""
-    from scipy.ndimage import maximum_filter
-
-    image = target.astype(np.float32)
-    filtered = maximum_filter(image, size, mode="constant")
-    return filtered > BACKGROUND_THRESHOLD * np.percentile(image, BACKGROUND_PERCENTILE)
-
-
 def random_pairs(
     source: np.ndarray, target: np.ndarray, size: int, count: int, rng: np.random.Generator
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Return *count* random ``size × size`` patch pairs of one 2D image pair, centred on the foreground.
+    """Return *count* random ``size × size`` patch pairs of one 2D image pair, positions drawn uniformly.
 
-    Patches are drawn with replacement only when there are fewer foreground positions than *count*, as csbdeep does.
+    As csbdeep's ``sample_patches_from_multiple_stacks`` without a patch filter: patch centres are drawn among every
+    position where the patch fits, with replacement only when there are fewer positions than *count*.
 
     Raises
     ------
     ValueError
-        If the images differ in shape, are smaller than *size*, or the target is empty everywhere.
+        If the images differ in shape or are smaller than *size*.
     """
     if source.shape != target.shape:
         raise ValueError(f"source and target images differ in shape: {source.shape} and {target.shape}")
     if min(source.shape) < size:
         raise ValueError(f"the images ({source.shape}) are smaller than the patch size {size}")
     half = size // 2
-    mask = foreground_mask(target, size)
-    border = np.zeros_like(mask)
+    border = np.zeros(source.shape, bool)
     border[half : source.shape[0] - (size - half) + 1, half : source.shape[1] - (size - half) + 1] = True
-    ys, xs = np.nonzero(mask & border)
-    if len(ys) == 0:
-        raise ValueError("no patch with signal was found in a target image (is the target image empty?)")
+    ys, xs = np.nonzero(border)
     chosen = rng.choice(len(ys), count, replace=len(ys) < count)
     starts = [(ys[index] - half, xs[index] - half) for index in chosen]
     x = np.stack([source[y : y + size, x0 : x0 + size] for y, x0 in starts]).astype(np.float32)

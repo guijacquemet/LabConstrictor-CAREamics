@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from labconstrictor_careamics import config, data, environment, history, model, provenance, train
+from labconstrictor_careamics import config, data, environment, model, provenance, train
 from labconstrictor_careamics.bridge import tool_error, tool_hooks
 
 if TYPE_CHECKING:
@@ -59,6 +59,10 @@ def check_request(request: TrainingRequest) -> None:
         raise tool_error("invalid_parameter", 'give the model a name without / \\ : * ? " < > |')
     if not Path(request.parent_folder).is_dir():
         raise tool_error("invalid_parameter", f"the model folder {request.parent_folder} does not exist")
+    try:
+        train.check_model_folder(request.model_folder, [request.sources, request.targets])
+    except ValueError as problem:
+        raise tool_error("invalid_parameter", str(problem)) from None
     if request.model_folder.exists() and not request.overwrite:
         raise tool_error("invalid_parameter", f"{request.model_folder} exists: tick 'overwrite' or choose another name")
 
@@ -107,12 +111,8 @@ def _prepare(request: TrainingRequest) -> train.TrainingData:
 
 def _keep_partial(careamist: CAREamist, folder: Path, record: dict[str, object], epochs: int) -> None:
     """After a Cancel: keep the weights and loss table saved so far, and say where training stopped."""
-    try:
-        train.finish_model_folder(careamist, folder)
-        history.write_history(folder, train.losses(careamist))
-        record["stopped"] = "cancelled"
-    except (RuntimeError, OSError, KeyError, ValueError):
-        record["stopped"] = "cancelled before the first epoch ended: no weights were saved"
+    kept = train.save_partial(careamist, folder)
+    record["stopped"] = "cancelled" if kept else "cancelled before the first epoch ended: no weights were saved"
     record["epochs_requested"] = epochs
     provenance.write_run_file(folder, TRAINING_STEP, record, [], environment.collect())
 
