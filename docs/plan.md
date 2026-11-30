@@ -1,6 +1,6 @@
 # Plan v1 — ZeroCostDL4Mic Noise2Void 2D and CARE 2D on CAREamics, as one LabConstrictor app
 
-Status (2026-11-30): **v2 — audited (§7), owner decisions taken (§6), implementation started (P0/P1)**. Modelled on the
+Status (2026-11-30): **v2 — audited (§7), owner decisions taken (§6); P0–P3 implemented (§9)**. Modelled on the
 StarDist2D port (`CellMigrationLab/Stardist2D`, `docs/plan.md` there). `<pkg>` below is the app's Python package,
 `labconstrictor_careamics` (bridge module `labconstrictor_careamics_lc_tools`).
 
@@ -181,3 +181,23 @@ models) exist but are trained only through the lower-level `careamics.lvae_train
 Because every CAREamics call is in `model.py`/`train.py`, adding a `CAREamist`-supported algorithm means one
 configuration builder + one notebook generated from the shared steps; the QC, prediction, report, provenance and
 bridge code is shared.
+
+---
+
+## 9. Implementation status (2026-11-30)
+
+| Phase | State | Evidence (run in this session, Linux x86_64, CPU) |
+|---|---|---|
+| P0 | Done | `python tools/check.py`: code rules + Ruff clean against the empty baseline; SHA of `code_rules.py` matches. |
+| P1 | Done | Package `labconstrictor_careamics` (pure/io/ui/orchestration layers). Tests of patches, augmentation, metrics (upstream `norm_minmse` reproduced; NRMSE old vs new), files; CAREamics training/prediction/QC/BMZ export and reload, CARE-from-zip workaround, weight transfer. |
+| P2 | Done (automated part) | Both notebooks generated and current; every upstream `#@param` present with its default (path defaults point to the example data); markdown word for word except the listed edits; headless run of every step of both notebooks on the shipped example data. |
+| P3 | Done | 6 tools; `labconstrictor-tools check` clean; 12 cases of `lc_tests/cases.json` pass; Cancel during training stops within a batch and keeps the weights (`--check-cancel`). |
+| P4 | Partly | `requirements.yaml` ×2, manifest, example data in `construct.yaml`. The template's `merge_requirements.py` and `lock_requirements.py` lock both files (CPU and `cu128` GPU); the whole test suite passes with the GPU lock's versions (torchmetrics 1.0.3, lightning-utilities 0.11.8) and CPU torch. Installers not built yet (needs a release). |
+
+Not verified here, for a person: the notebooks on Google Colab (ipywidgets 7.7, Colab's torch) and in an installed app
+(JupyterLab, ipywidgets 8); NVIDIA GPU (Linux, Windows) and Apple MPS training; installers on the three platforms;
+the tools inside Fiji and napari; full-size training on the Zenodo datasets (quality, time). Restoring one very large
+image cannot be cancelled mid-image (tiles are predicted in one CAREamics call); folders stop between images/planes.
+
+Next: merge this branch, let the template workflow write the requirements and lock files, release `1.0.0`
+(AGENTS.md procedure), human tests (P5), then the LabConstrictor Site submission and the follow-ups of §8.
