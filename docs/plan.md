@@ -201,3 +201,23 @@ image cannot be cancelled mid-image (tiles are predicted in one CAREamics call);
 
 Next: merge this branch, let the template workflow write the requirements and lock files, release `1.0.0`
 (AGENTS.md procedure), human tests (P5), then the LabConstrictor Site submission and the follow-ups of §8.
+
+### Second audit round (2026-11-30, two independent reviewers: code; notebooks for Colab/JupyterLab and fidelity)
+
+Fixed (each with a test; listed in the CHANGELOG): prediction of any image size (always tiled); a model folder that
+overlaps the training data is refused before `overwrite` deletes anything; CARE patches drawn uniformly as upstream
+(`patch_filter=None` — v1 of this plan wrongly assumed csbdeep's background filter); PDF reports with any characters;
+provenance from the CLI and QC; per-process scratch folder; Colab install with `--no-deps` (keeps Colab's PyTorch,
+ipywidgets 7.7 and pandas) and no second reinstall; short model names export; sections 5/6 refuse another
+algorithm's model; upstream `#@markdown` instructions in the forms; visible help texts; 4.2 and 5.1 run with their
+cell; interrupting training keeps the weights; 6.2 shows a random image as upstream. Verified: every upstream
+markdown cell present and in order; every `#@param` and `#@markdown` line present; both notebooks execute top to
+bottom with nbclient; forms build with ipywidgets 7.7.1; the template's hide_code_cells.py leaves them unchanged.
+
+Known limits kept: a single very large image is restored in one CAREamics call (Cancel stops between images or
+planes, not within one); `number_of_steps` above one pass copies the patch array in memory; *Train CARE on two open
+images* validates on patches of the same image pair; stacks are returned as `TYX`.
+
+Release order: merge → the template's "Updates on notebook change" workflow fills `setup.py` (`python_requires`) and
+`requirements*.txt` and locks them → then publish release `0.0.1` (tag `0.0.1`, bare), which the Colab install cell
+installs from.
