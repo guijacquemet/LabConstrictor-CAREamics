@@ -28,7 +28,7 @@ distribution:
       url: https://colab.research.google.com/github/guijacquemet/LabConstrictor-CAREamics/blob/main/notebooks/CARE_2D/CARE_2D_CAREamics.ipynb
 license: MIT
 status: Experimental
-categories: [denoising, restoration, Noise2Void, CARE, CAREamics, deep learning, ZeroCostDL4Mic]
+categories: [denoising, restoration, Noise2Void, CARE, CAREamics, ZeroCostDL4Mic]
 doi: 10.1038/s41467-021-22518-0
 docs_url: https://github.com/guijacquemet/LabConstrictor-CAREamics/blob/main/README.md
 inputs:

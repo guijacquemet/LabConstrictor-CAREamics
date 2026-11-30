@@ -120,3 +120,16 @@ def test_reports_accept_any_characters(tmp_path):
     assert report.write_training_report(training, "modèle_Ł").is_file()
     rows = [{"image #": "Ł.tif", "value": 0.5}]
     assert report.write_qc_report("n2v", folder, "Ł", rows, (folder / "none.png", folder / "none.png")).is_file()
+
+
+def test_the_app_manifest_matches_the_schema():
+    """What the template's "Check labconstrictor-app.yaml" workflow checks (it failed on 7 categories)."""
+    import json
+    from pathlib import Path
+
+    import jsonschema
+    import yaml
+
+    root = Path(__file__).resolve().parents[1]
+    schema = json.loads((root / ".tools" / "schema" / "labconstrictor-app.schema.json").read_text())
+    jsonschema.validate(yaml.safe_load((root / "labconstrictor-app.yaml").read_text()), schema)
