@@ -28,7 +28,7 @@ def _tools(*arguments: str) -> subprocess.CompletedProcess[str]:
 def test_declarations_and_hosts_are_valid():
     result = _tools("check", "--pythonpath", "src", "--app-manifest", "labconstrictor-app.yaml")
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "6 tool(s)" in result.stdout
+    assert "9 tool(s)" in result.stdout
     assert "hosts (labconstrictor-app.yaml): notebook, napari, fiji" in result.stdout
     assert "warning" not in result.stdout.lower()
 

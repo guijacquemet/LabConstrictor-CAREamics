@@ -235,15 +235,98 @@ def train_noise2void(
         )
         rows, summary, _ = train_model(request)
         return rows, None, summary
-    request, scratch = n2v_request_from_image(np.asarray(image), parent, model_name, settings, overwrite)
+    return _train_on_array(np.asarray(image), parent, model_name, settings, overwrite)
+
+
+def _train_on_array(
+    image: np.ndarray, parent: Path, model_name: str, settings: config.N2VSettings, overwrite: bool
+) -> tuple[list[dict[str, object]], np.ndarray, str]:
+    """Train Noise2Void on an image or stack open in the host; return the loss table, it denoised, and a summary."""
+    request, scratch = n2v_request_from_image(image, parent, model_name, settings, overwrite)
     try:
         rows, summary, result = train_model(request)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
     from labconstrictor_careamics import predict
 
-    denoised = predict.predict_image(model.load(result.model_folder, "last"), np.asarray(image, np.float32))
+    denoised = predict.predict_image(
+        model.load(result.model_folder, "last"), np.asarray(image, np.float32), tool_hooks()
+    )
     return rows, denoised, summary
+
+
+def train_noise2void_stack(
+    stack: np.ndarray,
+    model_folder: object,
+    model_name: str,
+    number_of_epochs: int,
+    patch_size: int,
+    use_n2v2: bool,
+    overwrite: bool,
+) -> tuple[list[dict[str, object]], object, str]:
+    """*Train Noise2Void on a stack*: train on every plane of the open stack and return the stack denoised (TYX)."""
+    from labconstrictor_tools import WithAxes
+
+    if np.asarray(stack).ndim != 3:
+        raise tool_error("wrong_dimensions", f"choose a single-channel stack (planes, Y, X); got shape {stack.shape}")
+    settings = with_defaults(
+        config.N2VSettings(number_of_epochs=number_of_epochs, patch_size=patch_size, use_n2v2=use_n2v2)
+    )
+    rows, denoised, summary = _train_on_array(
+        np.asarray(stack), _folder(model_folder, "model folder"), model_name, settings, overwrite
+    )
+    return rows, WithAxes(denoised, "TYX"), summary
+
+
+def train_care_on_images(
+    source: np.ndarray,
+    target: np.ndarray,
+    model_folder: object,
+    model_name: str,
+    number_of_epochs: int,
+    patch_size: int,
+    number_of_patches: int,
+    overwrite: bool,
+) -> tuple[list[dict[str, object]], np.ndarray, str]:
+    """*Train CARE on two open images*: a low-quality image and its high-quality version; return the source restored.
+
+    Raises
+    ------
+    ToolError
+        If the two images are not 2D images of the same shape.
+    """
+    source, target = np.asarray(source, np.float32), np.asarray(target, np.float32)
+    if source.ndim != 2 or source.shape != target.shape:
+        raise tool_error(
+            "wrong_dimensions", f"choose two 2D images of the same size; got {source.shape} and {target.shape}"
+        )
+    settings = with_defaults(
+        config.CARESettings(
+            number_of_epochs=number_of_epochs, patch_size=patch_size, number_of_patches=number_of_patches
+        )
+    )
+    scratch = Path(tempfile.mkdtemp(prefix="careamics_care_images_"))
+    data.write_tiff(scratch / "source" / "image.tif", source)
+    data.write_tiff(scratch / "target" / "image.tif", target)
+    request = TrainingRequest(
+        "care",
+        scratch / "source",
+        scratch / "target",
+        _folder(model_folder, "model folder"),
+        model_name,
+        settings,
+        overwrite,
+        config.CAREAugmentation(),
+        extra={"trained_on": "two images open in the host"},
+    )
+    try:
+        rows, summary, result = train_model(request)
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+    from labconstrictor_careamics import predict
+
+    restored = predict.predict_plane(model.load(result.model_folder, "best"), source)
+    return rows, restored, summary
 
 
 def train_care(

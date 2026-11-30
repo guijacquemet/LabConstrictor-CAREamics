@@ -33,9 +33,12 @@ anywhere works everywhere.
   | Tool | What you get |
   |---|---|
   | Denoise / restore image | the open image restored with your model folder or a CAREamics BioImage Model Zoo zip |
+  | Denoise / restore a stack | every plane of the open time-lapse or Z-stack restored (Cancel between planes) |
   | Denoise / restore a folder | section 6.1 of the notebooks for every image (or stack) of a folder |
   | Train Noise2Void | a Noise2Void model trained on the open image (returned denoised) or on a folder |
+  | Train Noise2Void on a stack | a Noise2Void model trained on every plane of the open stack (returned denoised) |
   | Train CARE | a CARE model trained on two folders of paired images |
+  | Train CARE on two open images | a CARE model trained on an open low/high-quality pair (the low one returned restored) |
   | Quality control on a folder | section 5.2 of the notebooks: SSIM, NRMSE and PSNR table and maps |
   | Check this installation | memory, disk, GPU and PyTorch of the app |
 

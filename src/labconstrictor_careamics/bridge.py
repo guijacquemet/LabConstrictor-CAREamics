@@ -97,6 +97,22 @@ def restore(image: np.ndarray, choice: ModelChoice) -> tuple[np.ndarray, str]:
     )
 
 
+def restore_stack(stack: np.ndarray, choice: ModelChoice) -> tuple[object, str]:
+    """Return a restored time-lapse or Z-stack (plane by plane, cancellable between planes) and a summary.
+
+    The result keeps the stack's axes (``TYX``), so Fiji opens it as a hyperstack like the input.
+    """
+    from labconstrictor_tools import WithAxes
+
+    if stack.ndim != 3:
+        raise tool_error("wrong_dimensions", f"choose a single-channel stack (planes, Y, X); got shape {stack.shape}")
+    careamist = load(choice)
+    restored = predict.predict_image(careamist, np.asarray(stack, np.float32), tool_hooks())
+    name = model.algorithm(careamist).upper()
+    summary = f"Restored {stack.shape[0]} plane(s) with the {name} model {choice.path().name}."
+    return WithAxes(restored, "TYX"), summary
+
+
 def restore_folder(data_folder: Path, result_folder: Path, choice: ModelChoice) -> tuple[list[dict[str, object]], str]:
     """Run section 6.1 of the notebooks on a folder (2D images and stacks); return a table of files and a summary."""
     data_folder, result_folder = Path(data_folder), Path(result_folder)

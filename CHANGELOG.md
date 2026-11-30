@@ -15,8 +15,9 @@ the template's workflow at each release.
   Linux, Apple Silicon (MPS); new `accelerator` field (`auto` by default).
 - The code lives in the `labconstrictor_careamics` package (MorphoBricks rules), also used by the Fiji and napari
   tools and by a command line (`python -m labconstrictor_careamics`).
-- Fiji and napari tools: *Denoise / restore image*, *Denoise / restore a folder*, *Train Noise2Void* (on the open
-  image or a folder; the open image is returned denoised), *Train CARE*, *Quality control on a folder*, *Check this
+- Fiji and napari tools: *Denoise / restore image*, *Denoise / restore a stack*, *Denoise / restore a folder*, *Train
+  Noise2Void* (on the open image or a folder; the open image is returned denoised), *Train Noise2Void on a stack*,
+  *Train CARE* (two folders), *Train CARE on two open images*, *Quality control on a folder*, *Check this
   installation*. Training reports progress and stops on Cancel within a batch, keeping the weights saved so far.
 - Section 3.1: a new cell gives the lab's example datasets (Zenodo 3713315 and 3713330): a small shipped subset that
   works offline, or the full dataset (checked by size and MD5).

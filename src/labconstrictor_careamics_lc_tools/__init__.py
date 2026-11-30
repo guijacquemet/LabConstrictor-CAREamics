@@ -102,6 +102,24 @@ def restore_image(
     return bridge.restore(image, _choice(model_source, model_folder, model_zip, weights))  # type: ignore[arg-type]
 
 
+@tool("CAREamics: Denoise / restore a stack")
+def restore_stack(
+    stack: Annotated[
+        Image,
+        Axes("TYX"),
+        Description("Single-channel time-lapse or Z-stack; every plane is restored (Cancel stops between planes)"),
+    ],
+    model_source: Source = "Model folder",
+    model_folder: ModelFolder = None,
+    model_zip: ModelZip = None,
+    weights: Weights = "best",
+) -> tuple[Annotated[ImageOut, Name("careamics_restored_stack"), Replace()], Annotated[MessageOut, Name("summary")]]:
+    """Restore every plane of a stack with a Noise2Void or CARE model (section 6.1, Data_type 'Stacks')."""
+    from labconstrictor_careamics import bridge
+
+    return bridge.restore_stack(stack, _choice(model_source, model_folder, model_zip, weights))  # type: ignore[arg-type]
+
+
 @tool("CAREamics: Denoise / restore a folder")
 def restore_folder(
     data_folder: Annotated[Folder, Group("Data"), Description("Folder of TIFF images or stacks to restore")],
@@ -190,6 +208,68 @@ def train_care(
         patch_size,
         number_of_patches,
         overwrite,
+    )
+
+
+@tool("CAREamics: Train Noise2Void on a stack")
+def train_noise2void_stack(
+    stack: Annotated[
+        Image,
+        Axes("TYX"),
+        Group("Data"),
+        Description("Noisy single-channel time-lapse or Z-stack; every plane is used for training"),
+    ],
+    model_folder: Annotated[Folder, Group("Model"), Description("Existing folder in which the model is created")],
+    model_name: ModelName = "n2v_stack_model",
+    number_of_epochs: Epochs = 100,
+    patch_size: PatchSize = 64,
+    use_n2v2: Annotated[
+        bool, Group("Training"), Description("N2V2 (Höck et al. 2022): fewer checkerboard artefacts")
+    ] = False,
+    overwrite: Overwrite = False,
+) -> tuple[
+    Annotated[TableOut, Name("training_curve"), Replace()],
+    Annotated[ImageOut, Name("n2v_denoised_stack"), Replace()],
+    Annotated[MessageOut, Name("summary")],
+]:
+    """Train a Noise2Void 2D model on the planes of the open stack and return the stack denoised.
+
+    Uses the notebook's default advanced parameters and augmentation; the model folder is the notebook's.
+    """
+    from labconstrictor_careamics import bridge_train
+
+    return bridge_train.train_noise2void_stack(
+        stack, model_folder, model_name, number_of_epochs, patch_size, use_n2v2, overwrite
+    )
+
+
+@tool("CAREamics: Train CARE on two open images")
+def train_care_on_images(
+    source: Annotated[Image, Axes("YX"), PickChannel(), Group("Data"), Description("Low-quality (e.g. noisy) image")],
+    target: Annotated[
+        Image, Axes("YX"), PickChannel(), Group("Data"), Description("The same field at high quality (same size)")
+    ],
+    model_folder: Annotated[Folder, Group("Model"), Description("Existing folder in which the model is created")],
+    model_name: ModelName = "care_model",
+    number_of_epochs: Epochs = 100,
+    patch_size: PatchSize = 64,
+    number_of_patches: Annotated[
+        int, Min(2), Group("Training"), Description("Random patches taken from the image pair")
+    ] = 200,
+    overwrite: Overwrite = False,
+) -> tuple[
+    Annotated[TableOut, Name("training_curve"), Replace()],
+    Annotated[ImageOut, Name("care_restored"), Replace()],
+    Annotated[MessageOut, Name("summary")],
+]:
+    """Train a CARE 2D model on one pair of open images and return the low-quality image restored.
+
+    For several image pairs, use *Train CARE* with two folders. Uses the notebook's default advanced parameters.
+    """
+    from labconstrictor_careamics import bridge_train
+
+    return bridge_train.train_care_on_images(
+        source, target, model_folder, model_name, number_of_epochs, patch_size, number_of_patches, overwrite
     )
 
 
