@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://cellmigrationlab.github.io/LabConstrictor-Site/schema/labconstrictor-app.schema.json
+schema: 1
+name: LabConstrictor-CAREamics
+summary: State of the art image restoration deep-learning algorithms
+kind: analysis
+hosts:
+- notebook
+distribution:
+  installer: true
