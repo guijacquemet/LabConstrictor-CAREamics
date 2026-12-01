@@ -14,6 +14,23 @@ CPU only, then tested with the lab's example datasets (Zenodo 3713315 for Noise2
 | napari 0.10.0 + napari-labconstrictor v0.1.0-alpha.5, UI audit (`tests/ui_audit.py`) on the real-data cases | 9 of 9 tool runs passed (45 checks pass; 4 fail because the audit clicks the greyed-out `model_zip` button, which is enabled only for "BioImage Model Zoo zip") |
 | Fiji (latest) + labconstrictor-fiji v0.1.0-alpha.7 jar, UI audit on the real-data cases | 9 of 9 tool runs passed (40 checks pass; 13 host-side fails: the audit does not know the jar's "< Back" button, the second of two image boxes reads back as the first, the cancel status wording) |
 
+## The notebooks (JupyterLab of the installed app)
+
+Run on 2026-12-01 in the installed app's JupyterLab, every form filled and clicked as a person would (Playwright),
+on the lab's example datasets: Noise2Void 2D on the paxillin-GFP image (Zenodo 3713315, 10 epochs, CPU), CARE 2D on
+the full Lifeact-RFP dataset (Zenodo 3713330, 22 training pairs, 30 epochs, CPU). CARE beats its input on both test
+images (mSSIM 0.308 vs 0.167 and 0.352 vs 0.295; PSNR 20.26 vs 18.76 and 20.11 vs 19.80).
+
+| Noise2Void 2D | CARE 2D |
+|---|---|
+| ![](notebook/n2v_00_notebook_top.png) The notebook, ZeroCostDL4Mic's text, code hidden | ![](notebook/care_02_parameters.png) 3.1 parameters and a training pair |
+| ![](notebook/n2v_02_parameters.png) 3.1 parameters (with the new N2V2, structN2V and accelerator fields) | ![](notebook/care_03_prepare.png) 4.1 training and validation patch pairs |
+| ![](notebook/n2v_03_prepare.png) 4.1 training and validation patches | ![](notebook/care_04_training.png) 4.2 training, BioImage Model Zoo export |
+| ![](notebook/n2v_04_training.png) 4.2 training, BioImage Model Zoo export | ![](notebook/care_05_loss_curves.png) 5.1 loss curves |
+| ![](notebook/n2v_05_loss_curves.png) 5.1 loss curves | ![](notebook/care_06_quality_control.png) 5.2 quality control |
+| ![](notebook/n2v_07_predictions.png) 6.1 predictions | ![](notebook/care_07_predictions.png) 6.1 predictions |
+| ![](notebook/n2v_08_inspect.png) 6.2 input and prediction | ![](notebook/care_08_inspect.png) 6.2 input and prediction |
+
 ## napari
 
 | | |

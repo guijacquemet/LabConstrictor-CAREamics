@@ -33,12 +33,18 @@ doi: 10.1038/s41467-021-22518-0
 docs_url: https://github.com/guijacquemet/LabConstrictor-CAREamics/blob/main/README.md
 icon: app/logo/labconstrictor_careamics.png
 screenshots:
+  - path: docs/screenshots/notebook/care_06_quality_control.png
+    caption: "CARE 2D notebook, quality control (5.2): metrics table, target, source, prediction, SSIM and error maps"
+  - path: docs/screenshots/notebook/n2v_08_inspect.png
+    caption: "Noise2Void 2D notebook (6.2): a noisy paxillin image and its Noise2Void prediction"
+  - path: docs/screenshots/notebook/care_08_inspect.png
+    caption: "CARE 2D notebook (6.2): a low-SNR Lifeact image and its CARE restoration"
+  - path: docs/screenshots/notebook/n2v_00_notebook_top.png
+    caption: "The Noise2Void 2D notebook in the app's JupyterLab: ZeroCostDL4Mic's text, code hidden"
   - path: docs/screenshots/fiji_train_noise2void.png
     caption: "Fiji: Train Noise2Void on the open image, the denoised result beside the raw image, and the loss table"
   - path: docs/screenshots/napari_train_care_on_images.png
     caption: "napari: Train CARE on an open low/high SNR pair, the restored image"
-  - path: docs/screenshots/fiji_restore_stack.png
-    caption: "Fiji: Denoise / restore a stack with a trained model"
 inputs:
   - "Single-channel 2D images or stacks of 2D images, TIFF"
   - "Noise2Void training: noisy images only (one image can be enough)"

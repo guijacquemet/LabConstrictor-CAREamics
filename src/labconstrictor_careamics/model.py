@@ -199,11 +199,35 @@ def predict_array(careamist: CAREamist, plane: np.ndarray, tile: int, overlap: i
 
 
 def quiet() -> None:
-    """Silence Lightning's start-up messages (GPU/TPU lines, tips), which bury the notebook's own messages."""
+    """Silence Lightning's start-up messages and CAREamics' information lines, which bury the notebook's own messages.
+
+    CAREamics gives each module its own logger at INFO level with its own handler ("Creating prediction output
+    directory",
+    "Computed mean-std..."), so every ``careamics`` logger is set to WARNING (call after CAREamics is imported), and the
+    statistics progress bar is turned off. Warnings and errors still show, except Lightning's data-loader advice.
+    """
+    import functools
+    import importlib
     import logging
+    import warnings
 
     for name in ("lightning.pytorch", "lightning.fabric", "lightning", "pytorch_lightning"):
         logging.getLogger(name).setLevel(logging.WARNING)
+    # CAREamics imports it only when training starts: import it now, so that its logger and progress bar are silenced.
+    statistics = importlib.import_module("careamics.dataset.normalization.statistics")
+    if not getattr(statistics.tqdm, "_quiet", False):
+        statistics.tqdm = functools.partial(statistics.tqdm, disable=True)
+        statistics.tqdm._quiet = True  # type: ignore[attr-defined]
+    # CAREamics names some loggers after their module and others freely ("Statistics", "DataConfig"...); every one it
+    # configured is in its LOGGERS table.
+    registered = set(importlib.import_module("careamics.utils.logging").LOGGERS)
+    for name, logger in list(logging.root.manager.loggerDict.items()):
+        if (name in registered or name.split(".")[0] == "careamics") and isinstance(logger, logging.Logger):
+            logger.setLevel(logging.WARNING)
+    # Lightning's advice for big datasets and an internal deprecation: the app loads data in the main process on
+    # purpose (spawn-safe on Windows and macOS), so the notebook shows its own messages only.
+    for message in (".*does not have many workers.*", ".*LeafSpec.*", ".*log_every_n_steps.*"):
+        warnings.filterwarnings("ignore", message=message)
 
 
 def algorithm(careamist: CAREamist) -> str:

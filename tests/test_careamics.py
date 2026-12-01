@@ -195,3 +195,24 @@ def test_cancel_stops_between_strips(n2v_model):
     with pytest.raises(Stop):
         predict.predict_plane(loaded, image, predict.Hooks(check_cancel=check))
     assert len(calls) == 2
+
+
+def test_careamics_information_lines_are_silenced(n2v_model, caplog):
+    """'Creating prediction output directory' printed in red under the QC cell of the notebook (0.0.2)."""
+    import logging
+
+    root, *_ = n2v_model
+    model.load(root / "model")
+    loggers = [
+        lg
+        for name, lg in logging.root.manager.loggerDict.items()
+        if name.startswith("careamics") and isinstance(lg, logging.Logger)
+    ]
+    assert loggers and all(lg.getEffectiveLevel() >= logging.WARNING for lg in loggers)
+    from careamics.dataset.normalization import (
+        statistics,
+    )  # imported by CAREamics at training time, logger "Statistics"
+    from careamics.utils.logging import LOGGERS
+
+    assert statistics.logger.getEffectiveLevel() >= logging.WARNING  # "Computed mean-std..." printed in 4.2 (0.0.2)
+    assert all(logging.getLogger(name).getEffectiveLevel() >= logging.WARNING for name in LOGGERS)
