@@ -1,10 +1,16 @@
 # Installer and app images
 
-Original images of this app (no third-party logo: the CAREamics logo is in its documentation repository, which has no
-licence, so it is not reused). They show a crop of the Cell Migration Lab's Noise2Void example image (Stubb A.,
-Jacquemet G., Ivaska J., *ZeroCostDL4Mic - Noise2Void (2D) example training and test dataset*, Zenodo,
-[10.5281/zenodo.3713315](https://doi.org/10.5281/zenodo.3713315), CC-BY 4.0): the raw image and the same field
-denoised by a Noise2Void model trained with this app (15 epochs).
+Made by `tools/make_installer_images.py`.
+
+- **Icon**: a variation of the U-Net "hourglass" of the [ZeroCostDL4Mic](https://github.com/HenriquesLab/ZeroCostDL4Mic)
+  logo (`Wiki_files/ZeroCostLogo.png`, MIT licence, © 2020 Quantitative Imaging and Nanobiophysics Group), redrawn
+  without text; its encoder bars are filled with noisy pixels and its decoder bars with restored pixels.
+- **Pixels, banner**: `fig1/source_data/panel_a/split_denoise.png` of
+  [cellbio-ai-guide](https://github.com/CellMigrationLab/cellbio-ai-guide): a low-SNR acquisition of nuclei and its CARE
+  restoration, CC BY 4.0. Credit: Gómez-de-Mariscal E., Henriques R. & Jacquemet G., *The cell biologist's guide to
+  AI-assisted image analysis*.
+
+No CAREamics logo is used: it lives in the CAREamics documentation repository, which has no licence.
 
 | File | Size | Use |
 |---|---|---|
