@@ -5,6 +5,12 @@ the template's workflow at each release.
 
 ## [Unreleased]
 
+## [0.0.4] - 2026-12-01
+
+### Changed
+- Fiji: needs LabConstrictor-Fiji v0.1.0-alpha.8, where the two images of a CARE training pair that share a file name
+  (`01.tif` from two folders) can each be chosen, and Cancel on a form with no image open ends the command.
+
 ### Fixed
 - The version of the package, the notebooks and the installer's last page is the release version again (0.0.3 showed
   0.0.2), and the Colab notebooks install the package of this release. The installer's last line is on one line, so that
