@@ -1,7 +1,9 @@
 # Lock file of requirements.txt: every package the installer installs with pip, with its exact version.
 # Written by .tools/python/lock_requirements.py (uv 0.13.3, universal resolution for Python 3.12); do not edit it by hand.
 # It is written again only when requirements.txt, the Python or JupyterLab version changes (see the fingerprint below).
-# lock-input: sha256:f097a656708ea66f2c71e69fa9b8eab003712f77df044a41afa163136484b236
+# lock-input: sha256:f61387810f95d0ab840fe2b928eba2bfedd59b8364f016f592325de387d1105c
+
+--extra-index-url https://download.pytorch.org/whl/cpu
 
 aiohappyeyeballs==2.7.1
 aiohttp==3.14.5
@@ -16,9 +18,6 @@ careamics==0.3.5
 colorama==0.4.6 ; sys_platform == 'win32'
 comm==0.2.3
 contourpy==1.4.0
-cuda-bindings==13.5.0 ; sys_platform == 'linux'
-cuda-pathfinder==1.9.1 ; sys_platform == 'linux'
-cuda-toolkit==13.0.2 ; sys_platform == 'linux'
 cycler==0.12.1
 defusedxml==0.7.1
 distro==1.9.0
@@ -65,21 +64,6 @@ multidict==7.2.1
 networkx==3.7
 numcodecs==0.17.1
 numpy==2.4.6
-nvidia-cublas==13.1.0.3 ; sys_platform == 'linux'
-nvidia-cuda-cupti==13.0.85 ; sys_platform == 'linux'
-nvidia-cuda-nvrtc==13.0.88 ; sys_platform == 'linux'
-nvidia-cuda-runtime==13.0.96 ; sys_platform == 'linux'
-nvidia-cudnn-cu13==9.19.0.56 ; sys_platform == 'linux'
-nvidia-cufft==12.0.0.61 ; sys_platform == 'linux'
-nvidia-cufile==1.15.1.6 ; sys_platform == 'linux'
-nvidia-curand==10.4.0.35 ; sys_platform == 'linux'
-nvidia-cusolver==12.0.4.66 ; sys_platform == 'linux'
-nvidia-cusparse==12.6.3.3 ; sys_platform == 'linux'
-nvidia-cusparselt-cu13==0.8.0 ; sys_platform == 'linux'
-nvidia-nccl-cu13==2.28.9 ; sys_platform == 'linux'
-nvidia-nvjitlink==13.0.88 ; sys_platform == 'linux'
-nvidia-nvshmem-cu13==3.4.5 ; sys_platform == 'linux'
-nvidia-nvtx==13.0.85 ; sys_platform == 'linux'
 packaging==26.4
 pandas==3.1.1
 parso==0.8.7
@@ -107,12 +91,13 @@ scipy==1.17.1
 stack-data==0.6.3
 sympy==1.14.0
 tifffile==2026.3.3
-torch==2.11.0
+torch==2.11.0 ; sys_platform == 'darwin'
+torch==2.11.0+cpu ; sys_platform != 'darwin'
 torchmetrics==1.8.2
-torchvision==0.26.0
+torchvision==0.26.0 ; sys_platform == 'darwin'
+torchvision==0.26.0+cpu ; sys_platform != 'darwin'
 tqdm==4.70.0
 traitlets==5.16.1
-triton==3.6.0 ; sys_platform == 'linux'
 typing-extensions==4.16.0
 typing-inspection==0.4.5
 tzdata==2026.6

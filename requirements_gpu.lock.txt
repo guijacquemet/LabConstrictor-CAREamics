@@ -1,7 +1,7 @@
 # Lock file of requirements_gpu.txt: every package the installer installs with pip, with its exact version.
 # Written by .tools/python/lock_requirements.py (uv 0.13.3, universal resolution for Python 3.12); do not edit it by hand.
 # It is written again only when requirements_gpu.txt, the Python or JupyterLab version changes (see the fingerprint below).
-# lock-input: sha256:0f700a59a8b7411bc8bdb779a2f7d4e7fe59c7bd977de8be4072fad672a76bdc
+# lock-input: sha256:51f79bc0ccd788746dd5b4daa4240aac9e9e503a18285c459c71a9618a271bb0
 
 --extra-index-url https://download.pytorch.org/whl/cu128
 
@@ -18,8 +18,8 @@ careamics==0.3.5
 colorama==0.4.6 ; sys_platform == 'win32'
 comm==0.2.3
 contourpy==1.4.0
-cuda-bindings==12.9.7 ; sys_platform == 'linux'
-cuda-pathfinder==1.6.0 ; sys_platform == 'linux'
+cuda-bindings==12.9.11 ; sys_platform == 'linux'
+cuda-pathfinder==1.9.1 ; sys_platform == 'linux'
 cuda-toolkit==12.8.1 ; sys_platform == 'linux'
 cycler==0.12.1
 defusedxml==0.7.1
@@ -29,7 +29,7 @@ donfig==0.8.1.post1
 email-validator==2.4.0
 exceptiongroup==1.3.2
 executing==2.3.0
-filelock==4.2.4
+filelock==4.3.2
 fonttools==4.69.1
 fpdf2==2.8.8
 frozenlist==1.8.0
@@ -39,7 +39,7 @@ google-crc32c==1.9.0
 h11==0.16.0
 httpcore==1.0.9
 httpx==0.29.0
-idna==3.4
+idna==3.20
 imagecodecs==2026.11.11
 imageio==2.38.2
 ipython==9.19.1
@@ -52,11 +52,11 @@ jupyterlab-widgets==3.0.17
 kiwisolver==1.5.1
 lazy-loader==0.6
 lightning==2.6.6
-lightning-utilities==0.11.8
+lightning-utilities==0.15.3
 loguru==0.8.0
 markdown==3.11.4
 markdown-it-py==4.3.0
-markupsafe==3.0.3
+markupsafe==3.0.4
 matplotlib==3.11.2
 matplotlib-inline==0.2.2
 mdurl==0.1.2
@@ -82,7 +82,7 @@ nvidia-nccl-cu12==2.28.9 ; sys_platform == 'linux'
 nvidia-nvjitlink-cu12==12.8.93 ; sys_platform == 'linux'
 nvidia-nvshmem-cu12==3.4.5 ; sys_platform == 'linux'
 nvidia-nvtx-cu12==12.8.90 ; sys_platform == 'linux'
-packaging==24.1
+packaging==26.4
 pandas==3.1.1
 parso==0.8.7
 pexpect==4.9.0 ; sys_platform != 'emscripten' and sys_platform != 'win32'
@@ -109,10 +109,12 @@ scipy==1.17.1
 stack-data==0.6.3
 sympy==1.14.0
 tifffile==2026.3.3
-torch==2.11.0+cu128
-torchmetrics==1.0.3
-torchvision==0.26.0+cu128
-tqdm==4.66.5
+torch==2.11.0 ; sys_platform == 'darwin'
+torch==2.11.0+cu128 ; sys_platform != 'darwin'
+torchmetrics==1.8.2
+torchvision==0.26.0 ; sys_platform == 'darwin'
+torchvision==0.26.0+cu128 ; sys_platform != 'darwin'
+tqdm==4.70.0
 traitlets==5.16.1
 triton==3.6.0 ; sys_platform == 'linux'
 typing-extensions==4.16.0
@@ -121,7 +123,7 @@ tzdata==2026.6
 wcwidth==0.9.5
 widgetsnbextension==4.0.16
 win32-setctime==1.2.1 ; sys_platform == 'win32'
-xarray==2026.2.0
+xarray==2026.9.0
 yarl==1.25.1
 zarr==3.4.2
-zipp==3.19.2
+zipp==4.1.2
