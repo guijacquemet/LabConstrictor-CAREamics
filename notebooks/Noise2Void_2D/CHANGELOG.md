@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.0.4] - 2026-12-01
+
+### Changed
+- Version updated from 0.0.3 to 0.0.4
+
+**Commit Details:**
+- Hash: [`c77af836`](https://github.com/guijacquemet/LabConstrictor-CAREamics/commit/c77af836bedce813edf0432463b3817fdb6c1b07)
+- Author: guijacquemet
+- Date: 2026-12-01 22:33:59 +0200
+- Message: 0.0.4: version in setup.py, __init__, construct.yaml, build_notebooks.py and the version index; Fiji >= v0.1.0-alpha.8; CHANGELOG (#12)
+
+---
 ## [0.0.3] - 2026-12-01
 
 ### Changed
