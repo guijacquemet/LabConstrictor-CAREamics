@@ -1,10 +1,11 @@
 """Make the installer and shortcut images in ``app/logo/`` (see ``app/logo/README.md`` for credits and licences).
 
 Usage: ``python tools/make_installer_images.py <split_denoise.png>``, the image
-``fig1/source_data/panel_a/split_denoise.png`` of CellMigrationLab/cellbio-ai-guide (CC BY 4.0): a low-SNR acquisition (left half) and its CARE restoration (right half).
+``fig1/source_data/panel_a/split_denoise.png`` of CellMigrationLab/cellbio-ai-guide (CC BY 4.0): a low-SNR acquisition
+(left half) and its CARE restoration (right half).
 
 The icon is a variation of the U-Net "hourglass" of the ZeroCostDL4Mic logo (MIT), redrawn: the encoder bars are filled
-with the noisy pixels, the decoder bars with the restored ones.
+with the noisy pixels, the decoder bars with the restored ones (in purple, the colour of the ZeroCostDL4Mic logo).
 """
 
 from __future__ import annotations
@@ -53,9 +54,9 @@ def hourglass(split: np.ndarray, size: int = 1024, rounded: bool = True) -> Imag
         if side == "L":
             image[y : y + h, x : x + w] = _texture(noisy, w, h, (0.85, 0.85, 0.85))
         elif side == "R":
-            image[y : y + h, x : x + w] = _texture(clean, w, h, (0.35, 1.0, 0.55))
+            image[y : y + h, x : x + w] = _texture(clean, w, h, (0.82, 0.38, 1.0))
         else:
-            image[y : y + h, x : x + w] = (0.55, 0.75, 0.6)
+            image[y : y + h, x : x + w] = (0.7, 0.55, 0.8)
     icon = Image.fromarray((np.clip(image, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
     if rounded:
         mask = Image.new("L", (size, size), 0)
@@ -83,7 +84,7 @@ def main(source: Path) -> None:
     banner.paste(Image.open(source).convert("RGB").crop((centre - 82, 40, centre + 82, 220)), (0, 0))
     draw = ImageDraw.Draw(banner)
     draw.text((40, 186), "noisy", fill=(200, 200, 200), font=font(11), anchor="mm")
-    draw.text((124, 186), "restored", fill=(120, 230, 150), font=font(11), anchor="mm")
+    draw.text((124, 186), "restored", fill=(205, 150, 255), font=font(11), anchor="mm")
     banner.paste(hourglass(split, rounded=False).resize((84, 84), Image.LANCZOS).convert("RGB"), (40, 200))
     draw.text((82, 298), "Noise2Void · CARE", fill=(255, 255, 255), font=font(13), anchor="mm")
     banner.save(out / "labconstrictor_careamics_banner.png")
@@ -92,7 +93,7 @@ def main(source: Path) -> None:
     header.paste(small, (97, 4), small)
     draw = ImageDraw.Draw(header)
     draw.text((5, 15), "LabConstrictor", fill=(40, 40, 40), font=font(10))
-    draw.text((5, 29), "CAREamics", fill=(30, 120, 60), font=font(14))
+    draw.text((5, 29), "CAREamics", fill=(110, 30, 140), font=font(14))
     header.save(out / "labconstrictor_careamics_header.png")
 
 
