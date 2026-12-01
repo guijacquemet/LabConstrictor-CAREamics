@@ -5,11 +5,11 @@ schema: 1
 name: LabConstrictor-CAREamics
 summary: Denoise and restore microscopy images with Noise2Void and CARE (CAREamics, PyTorch), from a notebook, Fiji or napari.
 description: |-
-  A LabConstrictor port of the ZeroCostDL4Mic Noise2Void 2D and CARE 2D notebooks to CAREamics (PyTorch). Train a self-supervised Noise2Void model on your noisy images alone, or a supervised CARE model on pairs of low- and high-quality images; check its quality against ground truth (SSIM, NRMSE, PSNR maps); export it to the BioImage Model Zoo; and restore new images, locally or on Google Colab. N2V2 and structN2V are available as options.
+  A LabConstrictor port of the ZeroCostDL4Mic Noise2Void 2D and CARE 2D notebooks to CAREamics (PyTorch; https://github.com/CAREamics/careamics, documentation https://careamics.github.io). Train a self-supervised Noise2Void model on your noisy images alone, or a supervised CARE model on pairs of low- and high-quality images; check its quality against ground truth (SSIM, NRMSE, PSNR maps); export it to the BioImage Model Zoo; and restore new images, locally or on Google Colab. N2V2 and structN2V are available as options.
 
   The same installed environment gives Fiji and napari CAREamics tools: restore the open image, stack or a folder with your model, train Noise2Void directly on the open image or stack, train CARE on two open images or two folders, and run quality control.
 
-  Please cite Noise2Void (Krull et al., CVPR 2019, doi:10.1109/CVPR.2019.00223) or CARE (Weigert et al., Nature Methods 15, 1090-1097, 2018, doi:10.1038/s41592-018-0216-7), CAREamics (https://careamics.github.io), ZeroCostDL4Mic (von Chamier L., Laine R. F. et al., Nature Communications 12, 2276, 2021, doi:10.1038/s41467-021-22518-0) and LabConstrictor (doi:10.48550/arXiv.2603.10704).
+  Please cite Noise2Void (Krull et al., CVPR 2019, doi:10.1109/CVPR.2019.00223) or CARE (Weigert et al., Nature Methods 15, 1090-1097, 2018, doi:10.1038/s41592-018-0216-7), CAREamics (code: https://github.com/CAREamics/careamics, documentation: https://careamics.github.io), ZeroCostDL4Mic (von Chamier L., Laine R. F. et al., Nature Communications 12, 2276, 2021, doi:10.1038/s41467-021-22518-0) and LabConstrictor (doi:10.48550/arXiv.2603.10704).
 kind: analysis
 hosts: [notebook, napari, fiji]
 host_requirements:   # the oldest LabConstrictor plugins this app needs (as StarDist2D)

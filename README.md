@@ -11,6 +11,9 @@ notebooks: the same text, the same steps and parameters, the same output files, 
 `labconstrictor_careamics` Python package and TensorFlow replaced by CAREamics. What changed, and every bug fixed on
 the way, is listed in the [CHANGELOG](CHANGELOG.md).
 
+**CAREamics:** source code [github.com/CAREamics/careamics](https://github.com/CAREamics/careamics), documentation
+[careamics.github.io](https://careamics.github.io). This app uses careamics 0.3.5.
+
 ## How to Download and Install LabConstrictor-CAREamics?
 
 The installer would only be available once LabConstrictor-CAREamics developer has created a release.
@@ -49,8 +52,8 @@ anywhere works everywhere.
 **Please cite the method you use:** Krull A., Buchholz T.-O., Jug F. *Noise2Void — Learning Denoising From Single
 Noisy Images*. CVPR 2019, [doi:10.1109/CVPR.2019.00223](https://doi.org/10.1109/CVPR.2019.00223); or Weigert M. et
 al. *Content-aware image restoration: pushing the limits of fluorescence microscopy*. Nature Methods 15, 1090–1097
-(2018), [doi:10.1038/s41592-018-0216-7](https://doi.org/10.1038/s41592-018-0216-7); and
-[CAREamics](https://careamics.github.io).
+(2018), [doi:10.1038/s41592-018-0216-7](https://doi.org/10.1038/s41592-018-0216-7); and CAREamics
+([github.com/CAREamics/careamics](https://github.com/CAREamics/careamics), [careamics.github.io](https://careamics.github.io)).
 
 Please also cite ZeroCostDL4Mic, the notebooks this app is built on: von Chamier L., Laine R. F. et al.
 *Democratising deep learning for microscopy with ZeroCostDL4Mic*. Nature Communications 12, 2276 (2021),

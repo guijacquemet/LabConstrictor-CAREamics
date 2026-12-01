@@ -3,6 +3,13 @@
 All notable changes to LabConstrictor-CAREamics. The per-notebook `notebooks/*/CHANGELOG.md` files are written by
 the template's workflow at each release.
 
+## [Unreleased]
+
+### Changed
+- The CAREamics source code (https://github.com/CAREamics/careamics) and documentation (https://careamics.github.io) are
+  linked in the README, the App Centre description and the PDF reports (the notebooks already linked both).
+- App Centre: icon and screenshots in `labconstrictor-app.yaml`.
+
 ## [0.0.2] - 2026-12-01
 
 ### Added

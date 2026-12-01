@@ -25,7 +25,10 @@ ZEROCOST = (
     'ZeroCostDL4Mic: von Chamier, Lucas & Laine, Romain, et al. "Democratising deep learning for microscopy with '
     'ZeroCostDL4Mic." Nature Communications (2021).'
 )
-CAREAMICS = "CAREamics: CAREamics contributors. CAREamics, https://careamics.github.io (2024-2026)."
+CAREAMICS = (
+    "CAREamics: CAREamics contributors. CAREamics, https://github.com/CAREamics/careamics (documentation: "
+    "https://careamics.github.io), 2024-2026."
+)
 REFERENCES = {
     "n2v": (
         ZEROCOST,
