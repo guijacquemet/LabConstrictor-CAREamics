@@ -9,6 +9,10 @@ the template's workflow at each release.
 - The CAREamics source code (https://github.com/CAREamics/careamics) and documentation (https://careamics.github.io) are
   linked in the README, the App Centre description and the PDF reports (the notebooks already linked both).
 - App Centre: icon and screenshots in `labconstrictor-app.yaml`.
+- The notebooks show only their own messages: CAREamics' information lines and statistics progress bar, and
+  Lightning's data-loader advice, no longer fill the training and QC cells in red (warnings and errors still show).
+- `docs/screenshots/notebook/`: both notebooks run in the app's JupyterLab on the example datasets; four of them in the
+  App Centre. `docs/testing/LOCAL_GPU_TEST_PROMPT.md`: a prompt to test a release on a computer with a GPU.
 
 ## [0.0.2] - 2026-12-01
 
