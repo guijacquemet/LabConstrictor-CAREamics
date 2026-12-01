@@ -46,7 +46,7 @@ REPOSITORY = os.environ.get("GITHUB_REPOSITORY")
 
 setup(
     name="labconstrictor_careamics",
-    version="0.0.3",
+    version="0.0.4",
     long_description=read_readme(),
     long_description_content_type="text/markdown",
     project_urls={"Source": f"https://github.com/{REPOSITORY}"} if REPOSITORY else {},

@@ -16,8 +16,8 @@ host_requirements:   # the oldest LabConstrictor plugins this app needs (as Star
   napari:
     min_version: 0.1.0-alpha.5
   fiji:
-    min_version: 0.1.0-alpha.7
-    why: progress of long trainings in the Log window
+    min_version: 0.1.0-alpha.8
+    why: CARE training pairs open with the same file name can each be chosen; Cancel on a form with no image open
 distribution:
   installer: true
   platforms: [windows-x86_64, macos-arm64, linux-x86_64]
