@@ -61,3 +61,24 @@ def test_cancel_stops_a_long_training_and_keeps_the_weights(tmp_path):
     assert (tmp_path / "long" / "Quality Control" / "training_evaluation.csv").is_file()
     record = json.loads((tmp_path / "long" / "careamics_run.json").read_text())
     assert record["settings"]["stopped"] == "cancelled"
+
+
+def test_cancel_stops_restoring_one_large_image(tmp_path):
+    """One very large image is restored strip by strip, so Cancel stops it (it ran as one call before 0.0.2).
+
+    Uses the model the cases of test_every_tool_case_passes train (fixtures/models/n2v_case).
+    """
+    import numpy as np
+    import tifffile
+
+    model_folder = ROOT / "lc_tests" / "fixtures" / "models" / "n2v_case"
+    assert (model_folder / "weights_best.ckpt").is_file(), "run test_every_tool_case_passes first"
+    tifffile.imwrite(tmp_path / "big.tif", np.random.default_rng(0).normal(100, 10, (12000, 1500)).astype(np.float32))
+    inputs = {"image": str(tmp_path / "big.tif"), "model_folder": str(model_folder)}
+    (tmp_path / "cases.json").write_text(
+        json.dumps([{"tool": "restore_image", "inputs": inputs, "cancel_after_s": 8.0}])
+    )
+    result = _tools(
+        "test", "--pythonpath", str(ROOT / "src"), "--cases", str(tmp_path / "cases.json"), "--check-cancel"
+    )
+    assert result.returncode == 0, result.stdout + result.stderr

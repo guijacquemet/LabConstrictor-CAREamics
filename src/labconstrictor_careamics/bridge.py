@@ -89,7 +89,7 @@ def restore(image: np.ndarray, choice: ModelChoice) -> tuple[np.ndarray, str]:
     careamist = load(choice)
     hooks = tool_hooks()
     hooks.report(None, "Predicting")
-    restored = predict.predict_plane(careamist, np.asarray(image, np.float32))
+    restored = predict.predict_plane(careamist, np.asarray(image, np.float32), hooks)
     name = model.algorithm(careamist).upper()
     return (
         restored,

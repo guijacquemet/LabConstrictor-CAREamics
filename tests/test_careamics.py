@@ -163,3 +163,35 @@ def test_short_model_names_export(care_model, tmp_path):
     """The BioImage Model Zoo needs names of 5 characters; 'abc' used to fail after training (notebook audit H3)."""
     root, data, _, careamist = care_model
     assert train.export_bmz(careamist, tmp_path, "abc", data.split.x_val[0], "test").is_file()
+
+
+def test_large_planes_are_predicted_in_strips_that_agree(n2v_model):
+    """Strips make Cancel possible on one huge image (hosts kill a tool 3 s after Cancel); they must not change it."""
+    root, *_ = n2v_model
+    loaded = model.load(root / "model")
+    image = np.random.default_rng(3).normal(100, 10, (predict.STRIP * 2 + 500, 200)).astype(np.float32)
+    events = []
+    strips = predict.predict_plane(loaded, image, predict.Hooks(progress=lambda f, m: events.append(m)))
+    whole = model.predict_array(loaded, image, predict.TILE, predict.OVERLAP)
+    assert len(events) == 3 and strips.shape == image.shape
+    np.testing.assert_allclose(strips, whole, rtol=1e-3, atol=1e-2)
+
+
+def test_cancel_stops_between_strips(n2v_model):
+    root, *_ = n2v_model
+    loaded = model.load(root / "model")
+
+    class Stop(Exception):
+        pass
+
+    calls = []
+
+    def check():
+        calls.append(1)
+        if len(calls) > 1:
+            raise Stop
+
+    image = np.zeros((predict.STRIP * 3, 64), np.float32)
+    with pytest.raises(Stop):
+        predict.predict_plane(loaded, image, predict.Hooks(check_cancel=check))
+    assert len(calls) == 2

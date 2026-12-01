@@ -25,6 +25,9 @@ if TYPE_CHECKING:
 
 TILE = 256
 OVERLAP = 48
+STRIP = 1024
+MARGIN = 96
+"""Planes taller than ``STRIP + 2 * MARGIN`` rows are predicted strip by strip, so Cancel works between strips."""
 DATA_TYPES = ("Single_Images", "Stacks")
 
 
@@ -43,9 +46,28 @@ class Hooks:
             self.progress(fraction, message)
 
 
-def predict_plane(careamist: CAREamist, plane: np.ndarray) -> np.ndarray:
-    """Return the prediction of one 2D plane (float32, the intensity scale of the training data), any size."""
-    return model.predict_array(careamist, np.asarray(plane, np.float32), TILE, OVERLAP)
+def predict_plane(careamist: CAREamist, plane: np.ndarray, hooks: Hooks | None = None) -> np.ndarray:
+    """Return the prediction of one 2D plane (float32, the intensity scale of the training data), any size.
+
+    Planes taller than :data:`STRIP` rows are predicted in horizontal strips (with :data:`MARGIN` rows of context on
+    each side, cut off before stitching), reporting progress and checking for Cancel between strips: one CAREamics call
+    on a very large image could not be cancelled, and hosts kill a tool 3 s after Cancel. CAREamics normalises with the
+    training statistics stored in the model, not per input, so the strips agree.
+    """
+    plane = np.asarray(plane, np.float32)
+    height = plane.shape[0]
+    if height <= STRIP + 2 * MARGIN:
+        return model.predict_array(careamist, plane, TILE, OVERLAP)
+    hooks = hooks or Hooks()
+    result = np.empty_like(plane)
+    starts = range(0, height, STRIP)
+    for number, start in enumerate(starts):
+        hooks.report(number / len(starts), f"rows {start + 1}-{min(start + STRIP, height)} of {height}")
+        low, high = max(0, start - MARGIN), min(height, start + STRIP + MARGIN)
+        strip = model.predict_array(careamist, plane[low:high], TILE, OVERLAP)
+        end = min(start + STRIP, height)
+        result[start:end] = strip[start - low : end - low]
+    return result
 
 
 def predict_image(careamist: CAREamist, image: np.ndarray, hooks: Hooks | None = None) -> np.ndarray:
@@ -58,13 +80,13 @@ def predict_image(careamist: CAREamist, image: np.ndarray, hooks: Hooks | None =
     """
     hooks = hooks or Hooks()
     if image.ndim == 2:
-        return predict_plane(careamist, image)
+        return predict_plane(careamist, image, hooks)
     if image.ndim != 3:
         raise ValueError(f"expected a 2D image or a stack, got shape {image.shape}")
     planes = []
     for index in range(image.shape[0]):
         hooks.report(index / image.shape[0], f"plane {index + 1}/{image.shape[0]}")
-        planes.append(predict_plane(careamist, image[index]))
+        planes.append(predict_plane(careamist, image[index], hooks))
     return np.stack(planes)
 
 
