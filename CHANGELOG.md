@@ -3,7 +3,19 @@
 All notable changes to LabConstrictor-CAREamics. The per-notebook `notebooks/*/CHANGELOG.md` files are written by
 the template's workflow at each release.
 
-## [Unreleased] — first version (port of ZeroCostDL4Mic Noise2Void 2D 1.16.2 and CARE 2D 1.15.3)
+## [0.0.2] - 2026-12-01
+
+### Added
+- Installer and shortcut images: a variation of the ZeroCostDL4Mic U-Net hourglass (MIT) filled with noisy and
+  CARE-restored pixels of the cellbio-ai-guide denoising image (CC BY 4.0); credits in `app/logo/README.md`.
+- `docs/screenshots/`: the end-to-end test of 0.0.1 (installer, notebooks, napari and Fiji on the example data);
+  `lc_tests/cases_example_data.json`, tool cases on the example data.
+
+### Fixed
+- Cancel now stops *Denoise / restore image* (and every restore) on one very large image: planes taller than 1216
+  rows are predicted in strips of 1024 rows (with 96 rows of context), with progress and Cancel between strips.
+
+## [0.0.1] - 2026-12-01 — first version (port of ZeroCostDL4Mic Noise2Void 2D 1.16.2 and CARE 2D 1.15.3)
 
 ### The port
 
