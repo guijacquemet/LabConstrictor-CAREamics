@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.0.2] - 2026-12-01
+
+### Changed
+- Version updated from 0.0.1 to 0.0.2
+
+**Commit Details:**
+- Hash: [`5f931caa`](https://github.com/guijacquemet/LabConstrictor-CAREamics/commit/5f931caa36d5da1a0ff19dd502cf1058f97ceb0a)
+- Author: guijacquemet
+- Date: 2026-12-01 07:10:51 +0200
+- Message: Merge pull request #5 from guijacquemet/claude/large-image-cancel
+
+---
 ## [0.0.1] - 2026-11-30
 
 ### Changed
