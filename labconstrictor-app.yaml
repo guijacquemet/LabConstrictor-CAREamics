@@ -31,6 +31,14 @@ status: Experimental
 categories: [denoising, restoration, Noise2Void, CARE, CAREamics, ZeroCostDL4Mic]
 doi: 10.1038/s41467-021-22518-0
 docs_url: https://github.com/guijacquemet/LabConstrictor-CAREamics/blob/main/README.md
+icon: app/logo/labconstrictor_careamics.png
+screenshots:
+  - path: docs/screenshots/fiji_train_noise2void.png
+    caption: "Fiji: Train Noise2Void on the open image, the denoised result beside the raw image, and the loss table"
+  - path: docs/screenshots/napari_train_care_on_images.png
+    caption: "napari: Train CARE on an open low/high SNR pair, the restored image"
+  - path: docs/screenshots/fiji_restore_stack.png
+    caption: "Fiji: Denoise / restore a stack with a trained model"
 inputs:
   - "Single-channel 2D images or stacks of 2D images, TIFF"
   - "Noise2Void training: noisy images only (one image can be enough)"
