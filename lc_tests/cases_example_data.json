@@ -1,0 +1,153 @@
+[
+ {
+  "tool": "check_installation",
+  "inputs": {},
+  "expect": {
+   "results": {
+    "details": {
+     "columns": [
+      "layer",
+      "name",
+      "status",
+      "detail",
+      "fix"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "tool": "train_noise2void",
+  "comment": "Zenodo 3713315: the paxillin-GFP training image, open in the host",
+  "inputs": {
+   "image": "../example_data/Noise2Void (2D)/Training/FA - 0488 Evolve.tif",
+   "model_folder": "fixtures/models",
+   "model_name": "n2v_paxillin",
+   "number_of_epochs": 5,
+   "patch_size": 64,
+   "overwrite": true
+  },
+  "expect": {
+   "results": {
+    "training_curve": {
+     "rows": 5
+    },
+    "n2v_denoised": {
+     "shape": [
+      512,
+      512
+     ],
+     "dtype": "float32"
+    }
+   },
+   "max_seconds": 900,
+   "progress_events_min": 2
+  }
+ },
+ {
+  "tool": "restore_image",
+  "comment": "a Zenodo 3713315 test image",
+  "inputs": {
+   "image": "../example_data/Noise2Void (2D)/Test - Images/FA - 1488 Evolve.tif",
+   "model_folder": "fixtures/models/n2v_paxillin"
+  },
+  "expect": {
+   "results": {
+    "careamics_restored": {
+     "shape": [
+      512,
+      512
+     ],
+     "dtype": "float32"
+    }
+   },
+   "max_seconds": 300
+  }
+ },
+ {
+  "tool": "restore_folder",
+  "inputs": {
+   "data_folder": "../example_data/Noise2Void (2D)/Test - Images",
+   "result_folder": "fixtures/results",
+   "model_source": "BioImage Model Zoo zip",
+   "model_zip": "fixtures/models/n2v_paxillin/n2v_paxillin_BMZ.zip"
+  },
+  "expect": {
+   "results": {
+    "restored_files": {
+     "rows": 2
+    }
+   },
+   "max_seconds": 300
+  }
+ },
+ {
+  "tool": "train_care_on_images",
+  "comment": "Zenodo 3713330: a low/high SNR Lifeact-RFP pair, open in the host",
+  "inputs": {
+   "source": "../example_data/CARE (2D)/Training - Low SNR images/01.tif",
+   "target": "../example_data/CARE (2D)/Training - High SNR images/01.tif",
+   "model_folder": "fixtures/models",
+   "model_name": "care_pair",
+   "number_of_epochs": 5,
+   "patch_size": 64,
+   "number_of_patches": 100,
+   "overwrite": true
+  },
+  "expect": {
+   "results": {
+    "training_curve": {
+     "rows": 5
+    },
+    "care_restored": {
+     "shape": [
+      256,
+      256
+     ]
+    }
+   },
+   "max_seconds": 900,
+   "progress_events_min": 2
+  }
+ },
+ {
+  "tool": "train_care",
+  "comment": "Zenodo 3713330 training folders (4 pairs)",
+  "inputs": {
+   "training_source": "../example_data/CARE (2D)/Training - Low SNR images",
+   "training_target": "../example_data/CARE (2D)/Training - High SNR images",
+   "model_folder": "fixtures/models",
+   "model_name": "care_lifeact",
+   "number_of_epochs": 5,
+   "patch_size": 64,
+   "number_of_patches": 50,
+   "overwrite": true
+  },
+  "expect": {
+   "results": {
+    "training_curve": {
+     "rows": 5
+    }
+   },
+   "max_seconds": 900,
+   "progress_events_min": 2
+  }
+ },
+ {
+  "tool": "quality_control",
+  "comment": "Zenodo 3713330 test pair 23 against the CARE model",
+  "inputs": {
+   "test_source": "../example_data/CARE (2D)/Test - Low SNR images",
+   "test_target": "../example_data/CARE (2D)/Test - High SNR images",
+   "model_folder": "fixtures/models/care_lifeact"
+  },
+  "expect": {
+   "results": {
+    "qc_metrics": {
+     "rows": 1
+    }
+   },
+   "max_seconds": 300
+  }
+ }
+]

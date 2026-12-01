@@ -15,7 +15,7 @@
       ],
       "platforms": {
         "win": {
-          "icon": "",
+          "icon": "BASE_PATH_KEYWORD/LabConstrictor-CAREamics/labconstrictor_careamics.ico",
           "command": [
             "{{ PYTHON }}",
             "{{ PREFIX }}/LabConstrictor-CAREamics/launch_jupyter.py",
@@ -25,10 +25,10 @@
           ]
         },
         "linux": {
-          "icon": ""
+          "icon": "BASE_PATH_KEYWORD/LabConstrictor-CAREamics/labconstrictor_careamics.png"
         },
         "osx": {
-          "icon": ""
+          "icon": "BASE_PATH_KEYWORD/LabConstrictor-CAREamics/labconstrictor_careamics.icns"
         }
       }
     }

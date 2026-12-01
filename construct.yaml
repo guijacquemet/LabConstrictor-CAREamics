@@ -3,6 +3,11 @@ version: 0.0.1
 environment_file: environment.yaml
 installer_type: all
 license_file: LICENSE
+
+welcome_image: app/logo/labconstrictor_careamics_banner.png
+header_image: app/logo/labconstrictor_careamics_header.png
+icon_image: app/logo/labconstrictor_careamics.png
+
 conclusion_text: Thank you! You have successfully installed LabConstrictor-CAREamics
   0.0.1.
 keep_pkgs: false
@@ -18,6 +23,9 @@ extra_files:
 - app/python_scripts/include_path.py: LabConstrictor-CAREamics/include_path.py
 - app/python_scripts/launch_jupyter.py: LabConstrictor-CAREamics/launch_jupyter.py
 - construct.yaml: LabConstrictor-CAREamics/construct.yaml
+- app/logo/labconstrictor_careamics.icns: LabConstrictor-CAREamics/labconstrictor_careamics.icns
+- app/logo/labconstrictor_careamics.ico: LabConstrictor-CAREamics/labconstrictor_careamics.ico
+- app/logo/labconstrictor_careamics.png: LabConstrictor-CAREamics/labconstrictor_careamics.png
 - example_data/CARE (2D)/Test - High SNR images/23.tif: LabConstrictor-CAREamics/example_data/CARE (2D)/Test - High SNR images/23.tif
 - example_data/CARE (2D)/Test - Low SNR images/23.tif: LabConstrictor-CAREamics/example_data/CARE (2D)/Test - Low SNR images/23.tif
 - example_data/CARE (2D)/Training - High SNR images/01.tif: LabConstrictor-CAREamics/example_data/CARE (2D)/Training - High SNR images/01.tif
