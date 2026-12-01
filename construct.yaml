@@ -8,8 +8,7 @@ welcome_image: app/logo/labconstrictor_careamics_banner.png
 header_image: app/logo/labconstrictor_careamics_header.png
 icon_image: app/logo/labconstrictor_careamics.png
 
-conclusion_text: Thank you! You have successfully installed LabConstrictor-CAREamics
-  0.0.2.
+conclusion_text: 'Thank you! You have successfully installed LabConstrictor-CAREamics 0.0.3.'
 keep_pkgs: false
 register_python: false
 initialize_conda: false

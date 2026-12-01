@@ -5,7 +5,16 @@ the template's workflow at each release.
 
 ## [Unreleased]
 
+### Fixed
+- The version of the package, the notebooks and the installer's last page is the release version again (0.0.3 showed
+  0.0.2), and the Colab notebooks install the package of this release. The installer's last line is on one line, so that
+  the release workflow updates it.
+
+## [0.0.3] - 2026-12-01
+
 ### Changed
+- Smaller CPU installers: CPU builds install PyTorch from its CPU index, without the CUDA libraries (LabConstrictor
+  template 0.1.41).
 - The CAREamics source code (https://github.com/CAREamics/careamics) and documentation (https://careamics.github.io) are
   linked in the README, the App Centre description and the PDF reports (the notebooks already linked both).
 - App Centre: icon and screenshots in `labconstrictor-app.yaml`.
