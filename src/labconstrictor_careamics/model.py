@@ -218,8 +218,11 @@ def quiet() -> None:
     if not getattr(statistics.tqdm, "_quiet", False):
         statistics.tqdm = functools.partial(statistics.tqdm, disable=True)
         statistics.tqdm._quiet = True  # type: ignore[attr-defined]
+    # CAREamics names some loggers after their module and others freely ("Statistics", "DataConfig"...); every one it
+    # configured is in its LOGGERS table.
+    registered = set(importlib.import_module("careamics.utils.logging").LOGGERS)
     for name, logger in list(logging.root.manager.loggerDict.items()):
-        if name.split(".")[0] == "careamics" and isinstance(logger, logging.Logger):
+        if (name in registered or name.split(".")[0] == "careamics") and isinstance(logger, logging.Logger):
             logger.setLevel(logging.WARNING)
     # Lightning's advice for big datasets and an internal deprecation: the app loads data in the main process on
     # purpose (spawn-safe on Windows and macOS), so the notebook shows its own messages only.

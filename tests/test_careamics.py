@@ -208,5 +208,11 @@ def test_careamics_information_lines_are_silenced(n2v_model, caplog):
         for name, lg in logging.root.manager.loggerDict.items()
         if name.startswith("careamics") and isinstance(lg, logging.Logger)
     ]
-    assert loggers and all(lg.level >= logging.WARNING for lg in loggers)
-    assert logging.getLogger("careamics.dataset.normalization.statistics").level >= logging.WARNING
+    assert loggers and all(lg.getEffectiveLevel() >= logging.WARNING for lg in loggers)
+    from careamics.dataset.normalization import (
+        statistics,
+    )  # imported by CAREamics at training time, logger "Statistics"
+    from careamics.utils.logging import LOGGERS
+
+    assert statistics.logger.getEffectiveLevel() >= logging.WARNING  # "Computed mean-std..." printed in 4.2 (0.0.2)
+    assert all(logging.getLogger(name).getEffectiveLevel() >= logging.WARNING for name in LOGGERS)
