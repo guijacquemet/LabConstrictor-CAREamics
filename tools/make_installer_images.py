@@ -1,7 +1,7 @@
 """Make the installer and shortcut images in ``app/logo/`` (see ``app/logo/README.md`` for credits and licences).
 
-Usage: ``python tools/make_installer_images.py <split_denoise.png>``, the image ``fig1/source_data/panel_a/split_denoise.png``
-of CellMigrationLab/cellbio-ai-guide (CC BY 4.0): a low-SNR acquisition (left half) and its CARE restoration (right half).
+Usage: ``python tools/make_installer_images.py <split_denoise.png>``, the image
+``fig1/source_data/panel_a/split_denoise.png`` of CellMigrationLab/cellbio-ai-guide (CC BY 4.0): a low-SNR acquisition (left half) and its CARE restoration (right half).
 
 The icon is a variation of the U-Net "hourglass" of the ZeroCostDL4Mic logo (MIT), redrawn: the encoder bars are filled
 with the noisy pixels, the decoder bars with the restored ones.
