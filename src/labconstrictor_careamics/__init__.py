@@ -6,4 +6,4 @@ the installer imports it at the end of every installation.
 
 from __future__ import annotations
 
-__version__ = "0.0.2"
+__version__ = "0.0.3"
