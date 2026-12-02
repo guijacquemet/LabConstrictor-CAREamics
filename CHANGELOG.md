@@ -5,6 +5,11 @@ the template's workflow at each release.
 
 ## [Unreleased]
 
+### Added
+- Section 1.3 of both notebooks: the folder that relative paths start from can be changed (default
+  `~/LabConstrictor-CAREamics/`), is created, and is remembered for the next notebook. The README says that uninstalling
+  the app keeps it.
+
 ### Fixed
 - Results (TIFF, CSV, PDF, JSON, `careamics.yaml`, training history) were readable by their owner only (`0600`), because
   they are written to a temporary file first. They now get the mode of a newly created file (`0644` with the usual

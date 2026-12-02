@@ -1,13 +1,14 @@
-"""Notebook sections 1–3.1: dependencies, GPU, Google Drive and the example dataset (cells 8, 11 and 13)."""
+"""Notebook sections 1–3.1: dependencies, base folder, GPU, Google Drive, example dataset (cells 8, 11 and 13)."""
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import labconstrictor_careamics
 from labconstrictor_careamics import datasets, environment
 from labconstrictor_careamics.notebook.forms import Field, Form, message
-from labconstrictor_careamics.notebook.session import Session, on_colab
+from labconstrictor_careamics.notebook.session import Session, on_colab, remember_base_folder
 
 
 def load_dependencies(algorithm: str) -> Session:
@@ -20,9 +21,38 @@ def load_dependencies(algorithm: str) -> Session:
     info = environment.collect()
     versions = ", ".join(f"{name} {version}" for name, version in info.versions.items())
     message(f"LabConstrictor-CAREamics {labconstrictor_careamics.__version__} ({session.network}): {versions}")
-    message(f"Relative paths start from {session.base_folder}")
     message("Libraries installed")
+    choose_base_folder(session)
     return session
+
+
+def choose_base_folder(session: Session) -> Form:
+    """Section 1.3 (new): the folder that relative paths start from (example data, models, results).
+
+    It is remembered for the next notebook. Uninstalling the app keeps it: it holds your data.
+    """
+
+    def run(values: dict[str, Any]) -> None:
+        text = str(values["base_folder"]).strip()
+        if not text:
+            raise ValueError("the base folder is empty: type a folder, for example ~/LabConstrictor-CAREamics")
+        folder = Path(text).expanduser()
+        if not folder.is_absolute():
+            raise ValueError(f"type a full path for the base folder (for example {Path.home() / text})")
+        folder.mkdir(parents=True, exist_ok=True)
+        session.base_folder = folder
+        if not on_colab():
+            remember_base_folder(folder)
+        message(f"Relative paths start from {folder}")
+
+    fields = [
+        Field(
+            "base_folder",
+            str(session.base_folder),
+            help="Example data, models and results with a relative path go here. Kept when the app is uninstalled.",
+        )
+    ]
+    return Form("Where your files go", fields, run, button_label="Use this folder", auto=True).show()
 
 
 def check_gpu() -> None:

@@ -17,9 +17,38 @@ def on_colab() -> bool:
     return "google.colab" in sys.modules
 
 
+def remembered_base_folder_file() -> Path:
+    """Return the file that keeps the base folder chosen in section 1.3 for the next notebook (local only)."""
+    import os
+
+    home = Path(os.environ.get("LC_HOME") or Path.home() / ".labconstrictor")
+    return home / "state" / "LabConstrictor-CAREamics_notebook_base_folder.txt"
+
+
 def default_base_folder() -> Path:
-    """Return where relative paths start: ``/content`` on Colab, ``~/LabConstrictor-CAREamics`` locally."""
-    return Path("/content") if on_colab() else Path.home() / "LabConstrictor-CAREamics"
+    """Return where relative paths start.
+
+    ``/content`` on Colab; locally the folder chosen last in section 1.3, else ``~/LabConstrictor-CAREamics``.
+    """
+    if on_colab():
+        return Path("/content")
+    try:
+        remembered = remembered_base_folder_file().read_text(encoding="utf-8").strip()
+    except OSError:
+        remembered = ""
+    if remembered and Path(remembered).is_absolute():
+        return Path(remembered)
+    return Path.home() / "LabConstrictor-CAREamics"
+
+
+def remember_base_folder(folder: Path) -> None:
+    """Keep *folder* as the base folder of the next notebook (best effort: a read-only home only loses the default)."""
+    target = remembered_base_folder_file()
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(str(folder) + "\n", encoding="utf-8")
+    except OSError:
+        pass
 
 
 @dataclass
