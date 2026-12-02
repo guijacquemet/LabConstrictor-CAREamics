@@ -95,7 +95,7 @@ parameters form and of the 5.2 QC figure if you can.
   release tag (https://github.com/CellMigrationLab/LabConstrictor-napari/releases); open napari, Plugins > LabConstrictor
   tools, choose LabConstrictor-CAREamics.
 - Fiji: put `labconstrictor-fiji-<tag>.jar` from https://github.com/CellMigrationLab/LabConstrictor-Fiji/releases into
-  `Fiji.app/plugins/`, restart, Plugins > LabConstrictor > LabConstrictor Tools.
+  the `plugins/` folder of Fiji (`Fiji.app/plugins/`, or `Fiji/plugins/` in the current Linux download), restart, Plugins > LabConstrictor > LabConstrictor Tools.
 
 In each host, with images from `<test folder>/notebooks/data`: run *Train Noise2Void* on the open N2V training image
 (20 epochs) and confirm it returns the denoised image and the loss table and that the progress moves; *Denoise / restore
