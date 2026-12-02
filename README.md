@@ -31,6 +31,11 @@ anywhere works everywhere.
   [CARE 2D](https://colab.research.google.com/github/guijacquemet/LabConstrictor-CAREamics/blob/main/notebooks/CARE_2D/CARE_2D_CAREamics.ipynb)):
   follow sections 1 to 6. Section 3.1 gives a small example dataset even offline (from the lab's Zenodo records
   [3713315](https://doi.org/10.5281/zenodo.3713315) and [3713330](https://doi.org/10.5281/zenodo.3713330)).
+
+  **Where your files go.** In the installed app, a relative path (`data/...`, a model name, `results`) starts from the
+  folder shown in section 1.3, `~/LabConstrictor-CAREamics/` by default. Change it there (for example to a shared lab
+  folder); the next notebook starts from the folder you chose last. On Colab it is `/content`. Uninstalling the app
+  keeps this folder and everything in it: it holds your data and models.
 - **Fiji and napari** (with the LabConstrictor plugin of each): pick *LabConstrictor-CAREamics* and a tool.
 
   | Tool | What you get |
