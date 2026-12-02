@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.0.5] - 2026-12-02
+
+### Changed
+- Version updated from 0.0.4 to 0.0.5
+
+**Commit Details:**
+- Hash: [`f0dc3fa3`](https://github.com/guijacquemet/LabConstrictor-CAREamics/commit/f0dc3fa367b045864fe86fcebbb346e40041fa36)
+- Author: guijacquemet
+- Date: 2026-12-02 11:41:57 +0000
+- Message: 0.0.5: version everywhere, Fiji >= v0.1.0-alpha.9, CHANGELOG (#18)
+
+---
 ## [0.0.4] - 2026-12-01
 
 ### Changed
