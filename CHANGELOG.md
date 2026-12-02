@@ -5,6 +5,15 @@ the template's workflow at each release.
 
 ## [Unreleased]
 
+## [0.0.5] - 2026-12-02
+
+### Changed
+- Installers use LabConstrictor-Tools v0.3.0-alpha.5 (template 0.1.43): the tool worker leaves within 3 s of a run's end.
+  In Fiji every run used to wait 10 s, then kill the worker (exit 137), which the Ubuntu GPU test of 0.0.4 found.
+- Fiji: needs LabConstrictor-Fiji v0.1.0-alpha.9: a small Cancel window while a tool runs (Esc worked only while a Fiji
+  window had the focus), macro runs open no dialog that waits for a click, and an image box stays tied to the window it
+  named.
+
 ### Added
 - Section 1.3 of both notebooks: the folder that relative paths start from can be changed (default
   `~/LabConstrictor-CAREamics/`), is created, and is remembered for the next notebook. The README says that uninstalling

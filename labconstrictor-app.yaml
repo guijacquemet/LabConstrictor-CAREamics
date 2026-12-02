@@ -16,8 +16,8 @@ host_requirements:   # the oldest LabConstrictor plugins this app needs (as Star
   napari:
     min_version: 0.1.0-alpha.5
   fiji:
-    min_version: 0.1.0-alpha.8
-    why: CARE training pairs open with the same file name can each be chosen; Cancel on a form with no image open
+    min_version: 0.1.0-alpha.9
+    why: a Cancel window during long trainings; macro runs open no dialog; CARE pairs with the same file name stay tied to their window
 distribution:
   installer: true
   platforms: [windows-x86_64, macos-arm64, linux-x86_64]
