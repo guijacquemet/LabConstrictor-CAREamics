@@ -263,9 +263,7 @@ def prepare_training(session: Session) -> Form:
         if session.pretrained is not None:
             model.transfer_weights(session.careamist, session.pretrained, session.pretrained_weights)
         split = training.split
-        message(
-            f"Number of patches: {split.n_patches} — training: {len(split.x_train)}, validation: {len(split.x_val)}"
-        )
+        message(split.describe())
         message(f"Number of steps: {training.steps}")
         show_figure(plotting.patch_examples(split.x_train, split.y_train, "Training patches"))
         show_figure(plotting.patch_examples(split.x_val, split.y_val, "Validation patches"))

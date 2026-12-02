@@ -74,3 +74,12 @@ def test_step_order_repeats_patches_for_more_steps():
 def test_planes_refuse_4d():
     with pytest.raises(ValueError):
         patches.planes(np.zeros((2, 2, 2, 2)))
+
+
+def test_n2v_patch_counts_name_the_tiles_before_augmentation():
+    # The example image: 512 × 512 with 64 × 64 tiles and 10 % validation printed "470 patches, 6 validation".
+    split = patches.n2v_patches([np.zeros((512, 512), np.float32)], 64, True, 10, seed=42)
+    assert (split.train_tiles, len(split.x_train), len(split.x_val)) == (58, 464, 6)
+    assert "64 tiles: 58 for training" in split.describe() and "6 (9.4 %) for validation" in split.describe()
+    plain = patches.n2v_patches([np.zeros((512, 512), np.float32)], 64, False, 10, seed=42)
+    assert plain.train_tiles is None and plain.describe().endswith("training: 58, validation: 6")

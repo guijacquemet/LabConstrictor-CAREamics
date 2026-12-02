@@ -48,3 +48,11 @@ def test_ci_tools_bridge_matches_the_installer():
     installer = (ROOT / "app" / "bash_bat_scripts" / "post_install.sh").read_text()
     pin = re.search(r'LC_TOOLS_PIN="([^"]+)"', installer).group(1)
     assert f"tags/{pin}.zip" in (ROOT / "tests" / "requirements.txt").read_text()
+
+
+def test_the_installer_skips_menuinst_2_5_2():
+    # menuinst 2.5.2 writes `Icon={_escape_desktop_string(...)}` unrendered into the Linux menu entry (no icon);
+    # fixed by conda/menuinst#535, which no release had on 2026-12-02.
+    dependencies = yaml.safe_load((ROOT / "environment.yaml").read_text())["dependencies"]
+    menuinst = [d for d in dependencies if isinstance(d, str) and d.startswith("menuinst")]
+    assert menuinst == ["menuinst>=2,!=2.5.2"]

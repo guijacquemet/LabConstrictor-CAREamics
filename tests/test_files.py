@@ -1,3 +1,5 @@
+import os
+
 import numpy as np
 import pytest
 import tifffile
@@ -133,3 +135,20 @@ def test_the_app_manifest_matches_the_schema():
     root = Path(__file__).resolve().parents[1]
     schema = json.loads((root / ".tools" / "schema" / "labconstrictor-app.schema.json").read_text())
     jsonschema.validate(yaml.safe_load((root / "labconstrictor-app.yaml").read_text()), schema)
+
+
+@pytest.mark.skipif(not hasattr(os, "umask") or os.name == "nt", reason="POSIX file modes")
+def test_results_get_the_mode_of_a_new_file_not_owner_only(tmp_path):
+    # tempfile.mkstemp makes owner-only files; a shared lab folder needs the usual mode (0o644 with umask 022).
+    previous = os.umask(0o022)
+    try:
+        written = [
+            data.write_tiff(tmp_path / "a.tif", np.zeros((4, 4), np.float32)),
+            data.write_table(tmp_path / "t.csv", ("x",), [{"x": 1}]),
+            data.atomic_write(tmp_path / "b.txt", lambda path: path.write_text("b")),
+            history.write_history(tmp_path, history.History([1.0], [1.0], [0.1])),
+            provenance.write_json(tmp_path / "r.json", {"a": 1}),
+        ]
+    finally:
+        os.umask(previous)
+    assert {oct(path.stat().st_mode & 0o777) for path in written} == {oct(0o644)}

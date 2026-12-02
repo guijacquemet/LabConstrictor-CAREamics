@@ -19,17 +19,33 @@ from labconstrictor_careamics.config import validation_count
 
 @dataclass(frozen=True)
 class PatchSplit:
-    """Training and validation patches (``(N, Y, X)`` float32); targets are ``None`` for Noise2Void."""
+    """Training and validation patches (``(N, Y, X)`` float32); targets are ``None`` for Noise2Void.
+
+    ``train_tiles`` is the number of training tiles before Noise2Void's eight-fold augmentation (``None`` without it).
+    """
 
     x_train: np.ndarray
     x_val: np.ndarray
     y_train: np.ndarray | None = None
     y_val: np.ndarray | None = None
+    train_tiles: int | None = None
 
     @property
     def n_patches(self) -> int:
         """Return the number of training and validation patches."""
         return len(self.x_train) + len(self.x_val)
+
+    def describe(self) -> str:
+        """Return the patch counts as section 4.1 prints them, with the validation share before augmentation."""
+        line = f"Number of patches: {self.n_patches} — training: {len(self.x_train)}, validation: {len(self.x_val)}"
+        if self.train_tiles is None:
+            return line
+        tiles = self.train_tiles + len(self.x_val)
+        share = 100 * len(self.x_val) / tiles
+        return (
+            f"{line} ({tiles} tiles: {self.train_tiles} for training, rotated and flipped 8× into "
+            f"{len(self.x_train)} patches; {len(self.x_val)} ({share:.1f} %) for validation, not augmented)"
+        )
 
 
 def planes(image: np.ndarray) -> list[np.ndarray]:
@@ -75,10 +91,11 @@ def n2v_patches(
     order = rng.permutation(len(tiles))
     n_val = validation_count(len(tiles), percentage_validation)
     x_val, x_train = tiles[order[:n_val]], tiles[order[n_val:]]
+    train_tiles = len(x_train) if augment else None
     if augment:
         x_train = eight_fold(x_train)
         x_train = x_train[rng.permutation(len(x_train))]
-    return PatchSplit(np.ascontiguousarray(x_train), np.ascontiguousarray(x_val))
+    return PatchSplit(np.ascontiguousarray(x_train), np.ascontiguousarray(x_val), train_tiles=train_tiles)
 
 
 def random_pairs(

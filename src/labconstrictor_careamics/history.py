@@ -12,6 +12,8 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from labconstrictor_careamics.data import move_into_place
+
 QC_FOLDER = "Quality Control"
 HISTORY_FILE = "training_evaluation.csv"
 COLUMNS = ("loss", "val_loss", "learning rate")
@@ -44,7 +46,7 @@ def write_history(model_folder: Path, history: History) -> Path:
         writer = csv.writer(stream)
         writer.writerow(COLUMNS)
         writer.writerows(zip(history.loss, history.val_loss, history.learning_rate, strict=True))
-    os.replace(temporary, path)
+    move_into_place(temporary, path)
     return path
 
 

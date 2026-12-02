@@ -107,7 +107,7 @@ def write_tiff(path: Path, image: np.ndarray) -> Path:
     try:
         axes = "YX" if image.ndim == 2 else "ZYX"
         tifffile.imwrite(temporary, image.astype(np.float32), imagej=True, metadata={"axes": axes})
-        os.replace(temporary, path)
+        move_into_place(temporary, path)
     finally:
         if os.path.exists(temporary):
             os.remove(temporary)
@@ -143,8 +143,20 @@ def write_table(path: Path, columns: tuple[str, ...], rows: list[dict[str, objec
         writer = csv.DictWriter(stream, fieldnames=list(columns))
         writer.writeheader()
         writer.writerows(rows)
-    os.replace(temporary, path)
+    move_into_place(temporary, path)
     return path
+
+
+def move_into_place(temporary: str | Path, path: Path) -> None:
+    """Give *temporary* the mode a newly created file gets (``0o666`` minus the umask), then move it to *path*.
+
+    ``tempfile.mkstemp`` creates files readable by their owner only (``0o600``); without this, every result would stay
+    unreadable to the rest of a group sharing the folder.
+    """
+    umask = os.umask(0)
+    os.umask(umask)
+    os.chmod(temporary, 0o666 & ~umask)
+    os.replace(temporary, path)
 
 
 def atomic_write(path: Path, write: Callable[[Path], object]) -> Path:
@@ -155,7 +167,7 @@ def atomic_write(path: Path, write: Callable[[Path], object]) -> Path:
     os.close(handle)
     try:
         write(Path(temporary))
-        os.replace(temporary, path)
+        move_into_place(temporary, path)
     finally:
         if os.path.exists(temporary):
             os.remove(temporary)
