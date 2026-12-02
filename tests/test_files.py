@@ -152,3 +152,11 @@ def test_results_get_the_mode_of_a_new_file_not_owner_only(tmp_path):
     finally:
         os.umask(previous)
     assert {oct(path.stat().st_mode & 0o777) for path in written} == {oct(0o644)}
+
+
+def test_the_umask_is_read_without_being_changed(monkeypatch):
+    # Setting the umask to read it would give a file another thread creates meanwhile the wrong mode.
+    calls = []
+    monkeypatch.setattr(os, "umask", lambda mask: calls.append(mask) or 0o022)
+    assert data._umask() in (0o022, data._UMASK_AT_IMPORT)
+    assert calls == []
