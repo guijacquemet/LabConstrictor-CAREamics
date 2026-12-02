@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 import labconstrictor_careamics
+from labconstrictor_careamics.data import move_into_place
 from labconstrictor_careamics.environment import EnvironmentInfo
 
 RUN_FILE = "careamics_run.json"
@@ -52,7 +53,7 @@ def write_json(path: Path, record: dict[str, Any]) -> Path:
     with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as stream:
         json.dump(_plain(record), stream, indent=2, sort_keys=True)
         stream.write("\n")
-    os.replace(temporary, path)
+    move_into_place(temporary, path)
     return path
 
 

@@ -5,6 +5,16 @@ the template's workflow at each release.
 
 ## [Unreleased]
 
+### Fixed
+- Results (TIFF, CSV, PDF, JSON, `careamics.yaml`, training history) were readable by their owner only (`0600`), because
+  they are written to a temporary file first. They now get the mode of a newly created file (`0644` with the usual
+  umask), so a shared lab folder can read them.
+- Section 4.1 said "Number of patches: 470 — training: 464, validation: 6" for 10 % validation, which looked like a
+  wrong split. The split is right (6 of 64 tiles, before augmentation); the line now also gives the tiles: "64 tiles:
+  58 for training, rotated and flipped 8× into 464 patches; 6 (9.4 %) for validation, not augmented".
+- Linux installer: the menu entry had no icon, because menuinst 2.5.2 writes its `Icon=` line unrendered
+  (conda/menuinst#535). `environment.yaml` now excludes menuinst 2.5.2.
+
 ## [0.0.4] - 2026-12-01
 
 ### Changed

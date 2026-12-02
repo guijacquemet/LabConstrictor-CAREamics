@@ -17,6 +17,16 @@ import numpy as np
 TIFF_SUFFIXES = (".tif", ".tiff")
 
 
+def _read_umask_once() -> int:
+    """Return the umask at import, when no other thread of this package writes files yet."""
+    umask = os.umask(0)
+    os.umask(umask)
+    return umask
+
+
+_UMASK_AT_IMPORT = _read_umask_once()
+
+
 def _existing_folder(folder: Path, role: str) -> Path:
     """Return *folder* when it is an existing folder; refuse empty or missing paths with a clear message."""
     if not str(folder).strip() or str(folder) == ".":
@@ -107,7 +117,7 @@ def write_tiff(path: Path, image: np.ndarray) -> Path:
     try:
         axes = "YX" if image.ndim == 2 else "ZYX"
         tifffile.imwrite(temporary, image.astype(np.float32), imagej=True, metadata={"axes": axes})
-        os.replace(temporary, path)
+        move_into_place(temporary, path)
     finally:
         if os.path.exists(temporary):
             os.remove(temporary)
@@ -143,8 +153,33 @@ def write_table(path: Path, columns: tuple[str, ...], rows: list[dict[str, objec
         writer = csv.DictWriter(stream, fieldnames=list(columns))
         writer.writeheader()
         writer.writerows(rows)
-    os.replace(temporary, path)
+    move_into_place(temporary, path)
     return path
+
+
+def move_into_place(temporary: str | Path, path: Path) -> None:
+    """Give *temporary* the mode a newly created file gets (``0o666`` minus the umask), then move it to *path*.
+
+    ``tempfile.mkstemp`` creates files readable by their owner only (``0o600``); without this, every result would stay
+    unreadable to the rest of a group sharing the folder.
+    """
+    os.chmod(temporary, 0o666 & ~_umask())
+    os.replace(temporary, path)
+
+
+def _umask() -> int:
+    """Return the process umask without changing it (Linux), else the one read when this module was imported.
+
+    Reading it with ``os.umask`` means setting it for a moment, and a file another thread creates in that moment gets
+    the wrong mode; the import-time value is the fallback where ``/proc`` does not exist (macOS, Windows).
+    """
+    try:
+        for line in Path("/proc/self/status").read_text().splitlines():
+            if line.startswith("Umask:"):
+                return int(line.split()[1], 8)
+    except OSError:
+        pass
+    return _UMASK_AT_IMPORT
 
 
 def atomic_write(path: Path, write: Callable[[Path], object]) -> Path:
@@ -155,7 +190,7 @@ def atomic_write(path: Path, write: Callable[[Path], object]) -> Path:
     os.close(handle)
     try:
         write(Path(temporary))
-        os.replace(temporary, path)
+        move_into_place(temporary, path)
     finally:
         if os.path.exists(temporary):
             os.remove(temporary)
