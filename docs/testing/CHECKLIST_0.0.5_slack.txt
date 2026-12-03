@@ -1,0 +1,28 @@
+:test_tube: *LabConstrictor-CAREamics 0.0.5: please check by hand*
+Install: <https://github.com/guijacquemet/LabConstrictor-CAREamics/releases/tag/0.0.5|CAREamics 0.0.5> + Fiji plugin <https://cellmigrationlab.github.io/LabConstrictor-Site/guides/fiji/|v0.1.0-alpha.9> + <https://cellmigrationlab.github.io/LabConstrictor-Site/guides/napari/|napari plugin>. Example data: `example_data/` in the repo.
+Reply in thread with :white_check_mark: or :x: + a screenshot per item.
+
+*Installer*
+• Last page of the installer says *0.0.5*
+• Linux: menu entry shows the *purple icon* · Windows/macOS: shortcut opens JupyterLab
+• Uninstall removes the app, but keeps `~/LabConstrictor-CAREamics/` (your data)
+
+*Notebooks*
+• 1.3 *Where your files go*: change the folder → run 3.1 → data land there; the other notebook starts there too
+• 4.1 explains the patch counts ("64 tiles: 58 for training … 6 (9.4 %) for validation")
+• 4.2 training: no red CAREamics lines
+• Result files readable by colleagues in a shared folder (`-rw-r--r--`)
+
+*Fiji (alpha.9)*
+• *Cancel window*: Noise2Void, 50 epochs → click another program → press the window's Cancel → stops in seconds, window closes
+• *Same names*: open `01.tif` from both CARE folders → boxes list `01.tif` and `01.tif (2)`, both selectable
+• *No image open* → open Train CARE on two open images → Cancel → status bar says `LabConstrictor: cancelled`
+• *No 10 s wait* after a run; log has no "did not exit within 10 s"
+• *Macro*: a recorded run plays back with no dialog waiting for a click
+
+*napari*
+• Zip field greyed out until *Model source* = zip
+• Cancel during training stops within seconds
+
+*GPU computers*
+• Install log says "NVIDIA GPU detected"; training uses the GPU
