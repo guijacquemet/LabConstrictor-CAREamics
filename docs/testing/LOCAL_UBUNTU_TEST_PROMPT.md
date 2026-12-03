@@ -99,11 +99,14 @@ Record the training time.
 
 1. Install Fiji (latest, from https://fiji.sc, into the test folder) and the LabConstrictor Fiji plugin exactly as the
    Fiji guide says: https://cellmigrationlab.github.io/LabConstrictor-Site/guides/fiji/
-   It must be version v0.1.0-alpha.8 or newer. Record anything in the guide that was wrong or unclear.
+   It must be version v0.1.0-alpha.9 or newer (the app needs it). Record anything in the guide that was wrong or unclear.
 2. Start Fiji, then Plugins > LabConstrictor > LabConstrictor Tools..., choose LabConstrictor-CAREamics, and tell me
    each step to:
    - *Train Noise2Void* on the open N2V training image (5 epochs): the progress shows in the Log window, and the
      denoised image and the loss table appear;
+   - **the Cancel window (new in alpha.9):** start *Train Noise2Void* with 50 epochs. A small window titled with the tool's
+     name must show its latest progress line. Click into another program so that no Fiji window has the focus, then press
+     that window's **Cancel**: the run must stop within a few seconds, and the window must close. Record what you saw;
    - **two images with the same name (fixed in alpha.8):** open both `01.tif` files, from
      `repo/example_data/CARE (2D)/Training - Low SNR images/` and `.../Training - High SNR images/`. Start *Train CARE
      on two open images*. Each image box must list `01.tif` and `01.tif (2)`, and each entry must be selectable. Choose
@@ -113,7 +116,9 @@ Record the training time.
      press Cancel on the form. The status bar must say `LabConstrictor: cancelled`, nothing must run, and the Log must
      say nothing was run;
    - *Quality control on a folder* with the CARE model and the two test folders: the QC table appears;
-   - press Esc during a training (20 epochs), and confirm it stops within a few seconds.
+   - press Esc during a training (20 epochs), with a Fiji window focused, and confirm it stops within a few seconds;
+   - **no 10 s wait after a run:** in `~/.labconstrictor/logs/labconstrictor.log`, there must be no line "the worker did not
+     exit within 10 s" (the app ships labconstrictor-tools 0.3.0a5).
 
 ## 7. Report
 
