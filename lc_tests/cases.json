@@ -329,5 +329,21 @@
    },
    "max_seconds": 120
   }
+ },
+ {
+  "tool": "train_noise2void",
+  "comment": "a long training cancelled after 8 s: the hosts' Cancel (the napari panel, Fiji's Cancel window) stops it and keeps the weights",
+  "inputs": {
+   "image": "fixtures/noisy.tif",
+   "model_folder": "fixtures/models",
+   "model_name": "n2v_cancel",
+   "number_of_epochs": 2000,
+   "patch_size": 32,
+   "overwrite": true
+  },
+  "cancel_after_s": 8.0,
+  "expect": {
+   "status": "CANCELED"
+  }
  }
 ]
