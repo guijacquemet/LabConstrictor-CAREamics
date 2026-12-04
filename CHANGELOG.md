@@ -5,6 +5,22 @@ the template's workflow at each release.
 
 ## [Unreleased]
 
+## [0.0.7] - unreleased
+
+### Fixed
+- Windows: uninstalling while Jupyter (or a Napari or Fiji tool worker) was running left the app folder behind (0.4 to 4 GB:
+  `python.exe`, its DLLs, `Lib`, `DLLs`, `Library`), because Windows cannot delete a file in use (template 0.1.47). The uninstall now
+  stops the app's own running programs first, then removes the whole folder; notebook edits since Jupyter's last autosave are lost. To
+  remove what 0.0.5 left: close Jupyter (or restart), then delete `%LOCALAPPDATA%\labconstrictor-careamics`. It holds only program
+  files; notebooks, models and results are kept elsewhere.
+- 0.0.6 was built without its version commit: the installed package, the notebooks and their install cell said 0.0.5.
+  0.0.7 has its version in every place again.
+
+### Changed
+- Fiji: needs LabConstrictor-Fiji v0.1.0-alpha.11 (`host_requirements` of `labconstrictor-app.yaml`).
+
+## [0.0.6] - 2026-12-04
+
 ### Changed
 - Fiji: the form of a training tool (Train Noise2Void, Train CARE and their stack / two-image variants) no longer comes
   back after a training that completed; it still does after a failed or cancelled one, so a value can be fixed. Needs
