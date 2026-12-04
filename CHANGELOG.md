@@ -8,10 +8,19 @@ the template's workflow at each release.
 ### Changed
 - Fiji: the form of a training tool (Train Noise2Void, Train CARE and their stack / two-image variants) no longer comes
   back after a training that completed; it still does after a failed or cancelled one, so a value can be fixed. Needs
-  the LabConstrictor-Tools release with `@tool(run_again=False)` and the matching LabConstrictor-Fiji release; with an
-  older Tools the tools are declared as before and the form comes back.
+  LabConstrictor-Fiji v0.1.0-alpha.11 (an older Fiji brings the form back as before).
+- Installers use LabConstrictor-Tools v0.3.0-alpha.6 (template 0.1.46), which adds `@tool(run_again=False)`.
+- Fiji v0.1.0-alpha.11 also fixes replaying a recorded macro, which failed with `Unrecognized command: "LabConstrictor"`.
+  Delete the extra `run("LabConstrictor", ...)` lines from macros recorded with an older Fiji plugin.
 - Notebooks, section 1.3: PyTorch's red import notice "triton not found; flop counting will not work for triton
   kernels" (CUDA builds, always on Windows) is no longer shown. It concerns a PyTorch feature this app does not use.
+
+### Fixed
+- Windows: "Installed apps" listed the app twice, and after an uninstall an entry "LabConstrictor-CAREamics 0.0.5
+  (Python 3.12 64-bit)" stayed, whose uninstaller was gone (template 0.1.45). The installer now writes one entry, named
+  LabConstrictor-CAREamics, and the uninstaller removes it. A computer that had 0.0.5 keeps the stale entry: remove it
+  as the template's `.tools/docs/migration_0_1_45.md` says, or with Registry Editor under
+  `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall`.
 
 ## [0.0.5] - 2026-12-02
 
