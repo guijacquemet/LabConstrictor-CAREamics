@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.0.5"
+VERSION = "0.0.7"
 REPOSITORY = "guijacquemet/LabConstrictor-CAREamics"
 COLAB_PACKAGES = ("careamics==0.3.5", "pydantic==2.13.5", "fpdf2==2.8.8")
 """Installed on Colab besides the app's package; torch comes from Colab when it suits CAREamics (see install_cell)."""
