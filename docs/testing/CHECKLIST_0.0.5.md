@@ -29,4 +29,4 @@ LabConstrictor-Fiji v0.1.0-alpha.9, and napari with the LabConstrictor plugin (t
 - Cancel during a training stops it within seconds.
 
 **GPU computers only**
-- The install log says "NVIDIA GPU detected, installing GPU requirements", and training in 4.2 says it uses the GPU.
+- The install log (`menuinst_debug.log` in the install folder) says "NVIDIA GPU utility detected, installing GPU requirements" on Windows, "NVIDIA GPU detected, installing GPU requirements" on Linux, and training in 4.2 says it uses the GPU.
