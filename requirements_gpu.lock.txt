@@ -1,7 +1,7 @@
 # Lock file of requirements_gpu.txt: every package the installer installs with pip, with its exact version.
 # Written by .tools/python/lock_requirements.py (uv 0.13.3, universal resolution for Python 3.12); do not edit it by hand.
 # It is written again only when requirements_gpu.txt, the Python or JupyterLab version changes (see the fingerprint below).
-# lock-input: sha256:51f79bc0ccd788746dd5b4daa4240aac9e9e503a18285c459c71a9618a271bb0
+# lock-input: sha256:992b1c3946e6238c2da7331e545cacc14f7933e14f56f9584ae79936e4797ba6
 
 --extra-index-url https://download.pytorch.org/whl/cu128
 
@@ -35,15 +35,15 @@ fpdf2==2.8.8
 frozenlist==1.8.0
 fsspec==2026.9.0
 genericache==0.5.2
-google-crc32c==1.9.0
+google-crc32c==1.9.1
 h11==0.16.0
 httpcore==1.0.9
 httpx==0.29.0
-idna==3.20
+idna==3.21
 imagecodecs==2026.11.11
 imageio==2.38.2
 ipython==9.19.1
-ipython-pygments-lexers==1.1.1
+ipython-pygments-lexers==1.2.0
 ipywidgets==8.1.7
 jedi==0.20.1
 jinja2==3.1.6
@@ -95,7 +95,7 @@ ptyprocess==0.7.0 ; sys_platform != 'emscripten' and sys_platform != 'win32'
 pure-eval==0.2.4
 pydantic==2.13.5
 pydantic-core==2.46.5
-pydantic-settings==2.16.3
+pydantic-settings==2.16.4
 pygments==2.21.0
 pyparsing==3.3.3
 python-dateutil==4.0.0
@@ -120,10 +120,10 @@ triton==3.6.0 ; sys_platform == 'linux'
 typing-extensions==4.16.0
 typing-inspection==0.4.5
 tzdata==2026.6
-wcwidth==0.9.5
+wcwidth==0.9.6
 widgetsnbextension==4.0.16
 win32-setctime==1.2.1 ; sys_platform == 'win32'
-xarray==2026.9.0
+xarray==2026.12.0
 yarl==1.25.1
 zarr==3.4.2
 zipp==4.1.2

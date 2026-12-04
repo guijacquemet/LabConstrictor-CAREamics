@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.0.7] - 2026-12-04
+
+### Changed
+- Version updated from 0.0.5 to 0.0.7
+
+**Commit Details:**
+- Hash: [`7beb77b4`](https://github.com/guijacquemet/LabConstrictor-CAREamics/commit/7beb77b48244781555664d53eb24ef4ad172b4c1)
+- Author: guijacquemet
+- Date: 2026-12-04 17:29:33 +0200
+- Message: Sync template to 0.1.47 (uninstall removes the whole folder); version 0.0.7 (#25)
+
+---
 ## [0.0.5] - 2026-12-02
 
 ### Changed
