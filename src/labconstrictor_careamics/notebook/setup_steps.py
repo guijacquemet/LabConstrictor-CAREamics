@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -10,11 +11,33 @@ from labconstrictor_careamics import datasets, environment
 from labconstrictor_careamics.notebook.forms import Field, Form, message
 from labconstrictor_careamics.notebook.session import Session, on_colab, remember_base_folder
 
+TRITON_NOTICE = "triton not found"
+"""Start of the line the CUDA builds of PyTorch log at import when Triton is missing (always on Windows). It only
+concerns PyTorch's flop counter, which nothing here uses, but it shows in red and reads as an error."""
+
+
+class _NoTritonNotice(logging.Filter):
+    """Drop PyTorch's import-time Triton notice (:data:`TRITON_NOTICE`); every other record passes."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        return not str(record.msg).startswith(TRITON_NOTICE)
+
+
+def hide_triton_notice() -> None:
+    """Keep PyTorch's harmless Triton notice out of the notebook.
+
+    The filter sits on the logger that emits the notice, so no other logger is touched.
+    """
+    logger = logging.getLogger("torch.utils.flop_counter")
+    if not any(isinstance(f, _NoTritonNotice) for f in logger.filters):
+        logger.addFilter(_NoTritonNotice())
+
 
 def load_dependencies(algorithm: str) -> Session:
     """Section 1.3: import PyTorch and CAREamics, report their versions, and return the notebook's session."""
     import importlib
 
+    hide_triton_notice()  # before the first import of torch: the notice is logged while torch is imported
     for name in ("torch", "careamics"):  # imported here so that a broken installation shows at section 1.3
         importlib.import_module(name)
     session = Session(algorithm)

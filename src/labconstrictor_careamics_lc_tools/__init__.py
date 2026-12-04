@@ -9,7 +9,8 @@ zip.
 
 from __future__ import annotations
 
-from typing import Annotated, Literal
+from collections.abc import Callable
+from typing import Annotated, Any, Literal
 
 from labconstrictor_tools import (
     Advanced,
@@ -88,6 +89,18 @@ def _choice(model_source: str, model_folder: object, model_zip: object, weights:
     return bridge.ModelChoice(model_source, folder, zip_file, weights)
 
 
+def _training_tool(label: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    """Declare a training tool: in Fiji its form does not come back after a completed training (``run_again=False``).
+
+    LabConstrictor-Tools older than the release that added ``run_again`` refuse the keyword; there the tool is
+    declared as before (the form comes back), so an app installed with an older Tools still lists every tool.
+    """
+    try:
+        return tool(label, run_again=False)  # type: ignore[no-any-return]
+    except TypeError:
+        return tool(label)  # type: ignore[no-any-return]
+
+
 @tool("CAREamics: Denoise / restore image")
 def restore_image(
     image: Annotated[Image, Axes("YX"), PickChannel(), Description("Single-channel 2D image (or plane) to restore")],
@@ -138,7 +151,7 @@ def restore_folder(
     return bridge.restore_folder(data_folder, result_folder, choice)  # type: ignore[arg-type]
 
 
-@tool("CAREamics: Train Noise2Void")
+@_training_tool("CAREamics: Train Noise2Void")
 def train_noise2void(
     image: Annotated[
         Image | None,
@@ -177,7 +190,7 @@ def train_noise2void(
     )
 
 
-@tool("CAREamics: Train CARE")
+@_training_tool("CAREamics: Train CARE")
 def train_care(
     training_source: Annotated[Folder, Group("Data"), Description("Folder of low-quality (e.g. noisy) TIFF images")],
     training_target: Annotated[
@@ -211,7 +224,7 @@ def train_care(
     )
 
 
-@tool("CAREamics: Train Noise2Void on a stack")
+@_training_tool("CAREamics: Train Noise2Void on a stack")
 def train_noise2void_stack(
     stack: Annotated[
         Image,
@@ -243,7 +256,7 @@ def train_noise2void_stack(
     )
 
 
-@tool("CAREamics: Train CARE on two open images")
+@_training_tool("CAREamics: Train CARE on two open images")
 def train_care_on_images(
     source: Annotated[Image, Axes("YX"), PickChannel(), Group("Data"), Description("Low-quality (e.g. noisy) image")],
     target: Annotated[

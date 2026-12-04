@@ -25,4 +25,4 @@ Reply in thread with :white_check_mark: or :x: + a screenshot per item.
 • Cancel during training stops within seconds
 
 *GPU computers*
-• Install log says "NVIDIA GPU detected"; training uses the GPU
+• Install log (menuinst_debug.log in the install folder) says "NVIDIA GPU utility detected" (Windows) or "NVIDIA GPU detected" (Linux); training uses the GPU
