@@ -15,7 +15,7 @@ pyyaml==6.0.3
 requests==2.34.2
 pytest==9.1.1
 # The tools bridge, at the tag the LabConstrictor installer pins (post_install LC_TOOLS_PIN)
-labconstrictor-tools @ https://github.com/CellMigrationLab/LabConstrictor-Tools/archive/refs/tags/v0.3.0-alpha.5.zip
+labconstrictor-tools @ https://github.com/CellMigrationLab/LabConstrictor-Tools/archive/refs/tags/v0.3.0-alpha.6.zip
 ipywidgets==8.1.7
 ipykernel==6.29.5
 nbformat==5.10.4
