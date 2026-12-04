@@ -21,6 +21,11 @@ the template's workflow at each release.
   LabConstrictor-CAREamics, and the uninstaller removes it. A computer that had 0.0.5 keeps the stale entry: remove it
   as the template's `.tools/docs/migration_0_1_45.md` says, or with Registry Editor under
   `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall`.
+- Windows: uninstalling while Jupyter (or a Napari or Fiji tool worker) was running left the app folder behind (0.4 to 4 GB:
+  `python.exe`, its DLLs, `Lib`, `DLLs`, `Library`), because Windows cannot delete a file in use (template 0.1.47). The uninstall now
+  stops the app's own running programs first, then removes the whole folder; notebook edits since Jupyter's last autosave are lost. To
+  remove what 0.0.5 left: close Jupyter (or restart), then delete `%LOCALAPPDATA%\labconstrictor-careamics`. It holds only program
+  files; notebooks, models and results are kept elsewhere.
 
 ## [0.0.5] - 2026-12-02
 
