@@ -5,6 +5,14 @@ the template's workflow at each release.
 
 ## [Unreleased]
 
+### Changed
+- Fiji: the form of a training tool (Train Noise2Void, Train CARE and their stack / two-image variants) no longer comes
+  back after a training that completed; it still does after a failed or cancelled one, so a value can be fixed. Needs
+  the LabConstrictor-Tools release with `@tool(run_again=False)` and the matching LabConstrictor-Fiji release; with an
+  older Tools the tools are declared as before and the form comes back.
+- Notebooks, section 1.3: PyTorch's red import notice "triton not found; flop counting will not work for triton
+  kernels" (CUDA builds, always on Windows) is no longer shown. It concerns a PyTorch feature this app does not use.
+
 ## [0.0.5] - 2026-12-02
 
 ### Changed

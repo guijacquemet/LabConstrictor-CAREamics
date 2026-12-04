@@ -1,5 +1,6 @@
 """Section 1.3: the base folder of relative paths can be changed, is created and is remembered."""
 
+import logging
 from pathlib import Path
 
 import pytest
@@ -44,3 +45,14 @@ def test_a_remembered_folder_that_is_not_absolute_is_ignored():
     target.parent.mkdir(parents=True)
     target.write_text("not/absolute\n")
     assert session.default_base_folder() == Path.home() / "LabConstrictor-CAREamics"
+
+
+def test_pytorch_triton_notice_is_hidden_and_other_lines_are_kept(caplog: pytest.LogCaptureFixture) -> None:
+    setup_steps.hide_triton_notice()
+    setup_steps.hide_triton_notice()  # a second run of section 1.3 adds no second filter
+    logger = logging.getLogger("torch.utils.flop_counter")
+    assert sum(isinstance(f, setup_steps._NoTritonNotice) for f in logger.filters) == 1
+    with caplog.at_level(logging.WARNING, logger="torch.utils.flop_counter"):
+        logger.warning("triton not found; flop counting will not work for triton kernels")
+        logger.warning("something else")
+    assert [r.getMessage() for r in caplog.records] == ["something else"]
